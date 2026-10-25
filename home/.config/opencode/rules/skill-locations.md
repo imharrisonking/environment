@@ -9,9 +9,9 @@ For project-specific skills, use one of these locations:
 | Format | Path |
 |--------|------|
 | **Claude-compatible** | `.claude/skills/<name>/SKILL.md` |
-| **OpenCode config** | `.opencode/skill/<name>/SKILL.md` |
+| **OpenCode config** | `.opencode/skills/<name>/SKILL.md` |
 
-Both formats are valid. Use `.claude/` for compatibility with Claude Code, or `.opencode/` for OpenCode-specific projects.
+Both formats are valid. Use `.claude/` for compatibility with Claude Code, or `.opencode/` for OpenCode-specific projects. OpenCode discovers both `.opencode/skill/` and `.opencode/skills/`, but `.opencode/skills/` is the preferred V2 location.
 
 ## Global Skills
 

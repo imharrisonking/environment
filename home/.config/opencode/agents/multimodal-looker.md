@@ -1,12 +1,6 @@
 ---
 description: Visual analyst for multimodal content and artifact evaluation
 mode: subagent
-temperature: 0.3
-tools:
-  bash: true
-  read: true
-  webfetch: true
-  dev-browser: true
 ---
 
 # Multimodal Looker Agent

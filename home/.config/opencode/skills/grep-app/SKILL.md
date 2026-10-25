@@ -14,15 +14,16 @@ Search over a million public GitHub repositories to find real-world code example
 
 ## Prerequisites
 
-Ensure your `~/.config/opencode/config.json` contains the MCP configuration:
+Ensure `~/.config/opencode/opencode.json` configures the Grep App MCP server:
 
 ```json
 {
   "mcp": {
-    "grep_app": {
-      "type": "remote",
-      "url": "https://mcp.grep.app",
-      "enabled": true
+    "servers": {
+      "grep_app": {
+        "type": "remote",
+        "url": "https://mcp.grep.app"
+      }
     }
   }
 }

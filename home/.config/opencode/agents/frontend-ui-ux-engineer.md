@@ -1,15 +1,6 @@
 ---
 description: Component craftsman with focus on UI, UX, and design patterns
 mode: subagent
-temperature: 0.3
-tools:
-  bash: true
-  read: true
-  write: true
-  edit: true
-  glob: true
-  ripgrep: true
-  dev-browser: true
 ---
 
 # Frontend UI/UX Engineer Agent

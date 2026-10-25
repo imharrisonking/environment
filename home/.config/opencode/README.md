@@ -1,33 +1,34 @@
 # OpenCode Configuration
 
-This directory contains OpenCode configuration for dotfiles repository.
+This directory contains OpenCode 2 configuration for the dotfiles repository.
 
 ## Structure
 
 ### Managed by Git (via this repo)
 
-- `config.json` - Main OpenCode configuration
+- `opencode.json` - Main OpenCode configuration (V2 format: model, permissions, MCP servers)
+- `cli.json` - Terminal client settings (theme, keybinds); V2-only, not loaded by the background service
 - `AGENTS.md` - Agent instructions for this directory
 - `rules/` - Rule files (skill-locations, etc.)
-- `command/` - Slash commands
-- `skills/` - Agent skills
-- `agent/` - Custom agent definitions
-- `tool/` - Custom tools
-- `package.json` - Dependencies
-
-### NOT Managed by Git (user-managed)
-
-- `plugin/` - User-managed plugin directory
+- `commands/` - Slash commands (flat, one `.md` per command)
+- `skills/` - Agent skills (one directory per skill, containing `SKILL.md`)
+- `skills/reference/` - Reference markdown documents (not auto-loaded as skills)
+- `agents/` - Custom agent definitions (V2 frontmatter: model, permissions list)
+- `plugins/` - Local V2 plugins (auto-discovered from the global config root)
+- `themes/` - Custom TUI themes (e.g. gruvbox-material-dark.json)
 
 ## Agent Reference
 
 This configuration includes several specialized agents:
 
-- **Boomerang** - Orchestration agent for parallel task delegation
-- **Coder** - Implementation-focused subagent
 - **Build** - Default development agent
 - **Plan** - Read-only analysis and planning
+- **Explore** - Fast codebase exploration
 - **Dev-Browser** - Browser automation using agent-browser CLI
+- **Librarian** - Documentation and knowledge retrieval
+- **Frontend-UI-UX-Engineer** - UI/UX component craftsman
+- **Multimodal-Looker** - Visual artifact analyst
+- **General** - Built-in subagent used as the default delegate target
 
 See `AGENTS.md` for complete agent documentation.
 
@@ -35,30 +36,30 @@ See `AGENTS.md` for complete agent documentation.
 
 Custom skills included in this configuration:
 
-- **beads** - Persistent task memory with dependency tracking
-- **code-search** - Guidance on ast-grep vs ripgrep
-- **python-scripts** - UV shebang templates for standalone Python scripts
+- **agent-browser** - Browser automation via CLI
 - **context7** - API and library documentation search
 - **grep-app** - Real-world code examples from GitHub
-- **agent-browser** - Browser automation via CLI
 - **websearch** - Real-time web search using Exa AI
+- **architect** skills (generate-overview, generate-architecture, generate-status, generate-master-plan, generate-spec)
+- and more under `skills/`
 
-Each skill directory contains `SKILL.md` with detailed instructions and may include supporting documentation in `references/` subdirectories.
+Reference documents live in `skills/reference/` (they are not advertised as model-invocable skills).
 
 ## Custom Tools
 
-TypeScript tools available for agents:
+TypeScript plugin available for agents (in `plugins/custom-tools.ts`):
 
-- **cursor-agent** - Calls external cursor-agent CLI
-- **delegate** - Boomerang orchestration (task, parallel, children tools)
+- **cursor-agent_ask** - Calls external cursor-agent CLI
+- **delegate_task**, **delegate_parallel**, **delegate_children** - Boomerang orchestration
 
-Tools use `@opencode-ai/plugin` and `@opencode-ai/sdk` packages.
+Tools are registered through the V2 plugin API (`@opencode/plugin`, `Plugin.define`, `ctx.tool.transform`). The host provides the `@opencode/plugin` module virtually — no local `node_modules` or `package.json` is needed.
 
 ## Slash Commands
 
-Custom slash commands:
+Custom slash commands (in `commands/`):
 
 - `/rams` - Accessibility and visual design review
+- and more: `/commit`, `/complete-issue`, `/create-issue`, `/new-project`
 
 ## Rules
 
@@ -66,176 +67,84 @@ Configuration rules:
 
 - **skill-locations.md** - Guidelines for skill file placement
 
-## Plugin Management
-
-Plugins are **NOT** managed by this repository. Install manually to `~/.config/opencode/plugin/`.
-
-**Important:** Local plugins must be explicitly registered in `config.json` `plugins` array.
-Auto-discovery from `~/.config/opencode/plugin/` does NOT work for local plugins.
-
-### Installing Plugins
-
-```bash
-cd ~/.config/opencode/plugin/
-
-# Fix permissions if needed (git may create read-only directory)
-chmod u+w ~/.config/opencode/plugin
-
-# Clone desired plugins
-git clone https://github.com/username/plugin.git plugin-name
-```
-
-### Registering Plugins
-
-After cloning, add plugins to `config.json`:
-
-```jsonc
-{
-  "plugin": [
-    // ... npm plugins ...
-    "./plugin/<plugin-name>"
-  ]
-}
-```
-
-### Building TypeScript Plugins
-
-For TypeScript plugins, run `bun run build` in the plugin directory:
-
-```bash
-cd ~/.config/opencode/plugin/plugin-name
-bun run build
-```
-
-**Note:** Do NOT run `bun install` inside plugin directories. Plugins use the global
-`@opencode-ai/plugin` dependency from `~/.config/opencode/node_modules/`.
-
-## Dependencies
-
-Install dependencies from this directory:
-
-```bash
-cd ~/.config/opencode
-bun install
-```
-
-This installs `@opencode-ai/plugin` and `@opencode-ai/sdk` packages needed by custom tools.
-
-## Modifying Configuration
-
-To modify configurations in this repository:
-
-1. Edit files in `~/.config/dotfiles/config/opencode/`
-2. Commit changes to git
-3. Run `hey rebuild` (if using nix-darwin)
-4. Changes take effect immediately
+## Adding Content
 
 ### Adding New Tools
 
-1. Create tool file in `tool/` directory (TypeScript)
-2. Update `package.json` if new dependencies are needed
-3. Run `bun install` to install/update dependencies
+1. Add/register the tool in `plugins/custom-tools.ts` via `editor.add(...)`
+2. Use JSON Schema for `input` and return `{ content }` from `execute`
+3. Keep tool names stable (`filename_export` convention from V1 is preserved by explicit names)
 
 ### Adding New Skills
 
-1. Create skill directory in `skill/` or `skills/`
+1. Create skill directory in `skills/<skill-id>/`
 2. Add `SKILL.md` with proper frontmatter
 3. Optionally add `references/` subdirectory with supporting docs
 
 ### Adding New Commands
 
-1. Create markdown file in `command/` directory
-2. Add frontmatter with description
+1. Create markdown file in `commands/` directory
+2. Add frontmatter with description and agent
 3. Follow command execution conventions
 
 ## Agent Workflows
 
 ### Boomerang Orchestration Pattern
 
-When using Boomerang:
+When using the delegate tools:
 
-1. Boomerang decomposes task into subtasks
-2. Uses `task` tool to spawn child sessions
-3. Child sessions work in parallel using `coder`, `explore`, or `general` agents
+1. Decompose the task into subtasks
+2. Use `delegate_task`/`delegate_parallel` to spawn child sessions
+3. Child sessions work in parallel using the built-in `general` or `explore` subagents, or a configured custom subagent
 4. Results synthesized when all children complete
 5. Navigate with `ctrl+right`/`ctrl+left`
-
-### Parallel Task Execution
-
-Boomerang can delegate multiple tasks simultaneously:
-
-```
-parallel([
-  { title: "Task 1", prompt: "...", agent: "coder" },
-  { title: "Task 2", prompt: "...", agent: "explore" }
-])
-```
 
 ## Development
 
 ### Adding Agent Definitions
 
-Agents are defined as markdown files with frontmatter:
+Agents are defined as markdown files with V2 frontmatter:
 
 ```yaml
 ---
 description: Agent description
 mode: primary|subagent
-temperature: 0.0-1.0
-tools:
-  bash: true|false
-  edit: true|false
-  # ... etc
+model: provider/model#variant
+permissions:
+  - action: shell
+    resource: "*"
+    effect: allow
 ---
 
 # Agent instructions
 ```
 
-### Tool Development
-
-Tools are TypeScript files using `@opencode-ai/plugin`:
-
-```typescript
-import { tool } from "@opencode-ai/plugin"
-
-export const myTool = tool({
-  description: "Tool description",
-  args: {
-    param: tool.schema.string().describe("Description"),
-  },
-  async execute(args, ctx) {
-    // Tool implementation
-    // ctx contains session context (sessionID, etc.)
-    return "result"
-  },
-})
-```
-
-Use `ctx.sessionID` to access current session information when needed.
+Temperature and other sampling settings belong in model variants (`opencode.json` `providers.*.models.*.variants`) referenced via `model#variant`. Note: GitHub Copilot models (gpt-5.6-luna, gpt-6.1-sol) reject `temperature` outright, so no variants are defined for them — the V1 `temperature:` frontmatter on those agents was a silent no-op and is intentionally dropped.
 
 ## Troubleshooting
 
 ### Tools not appearing
 
-1. Check `config.json` for proper configuration
-2. Verify `bun install` has been run
-3. Restart OpenCode application
+1. Check `plugins/` layout (a `.ts` file directly inside, or a directory with an entrypoint)
+2. Check OpenCode logs for plugin load errors
+3. Restart the OpenCode background service
 
 ### Skills not loading
 
-1. Check skill directory structure (`SKILL.md` present?)
+1. Check skill directory structure (`SKILL.md` present at any depth, or a root-level `.md`)
 2. Verify frontmatter is valid YAML
 3. Check for syntax errors in skill file
 
 ### Agents not available
 
-1. Verify agent files exist in `agent/` directory
+1. Verify agent files exist in `agents/` directory
 2. Check `AGENTS.md` for documentation
 3. Restart OpenCode if new agents added
 
 ## References
 
-- [OpenCode Documentation](https://opencode.ai/docs/)
-- [OpenCode Agents](https://opencode.ai/docs/agents/)
-- [OpenCode Skills](https://opencode.ai/docs/skills/)
-- [OpenCode Tools](https://opencode.ai/docs/tools/)
+- [OpenCode V2 Documentation](https://opencode.ai/v2/docs/)
+- [V1 to V2 Migration Guide](https://opencode.ai/v2/docs/migrate-v1/)
+- [OpenCode V2 Agents](https://opencode.ai/v2/docs/agents/)
+- [OpenCode V2 Skills](https://opencode.ai/v2/docs/skills/)
+- [OpenCode V2 Plugins](https://opencode.ai/v2/docs/plugins/)

@@ -14,15 +14,18 @@ Intelligent documentation search and retrieval for programming libraries, framew
 
 ## Prerequisites
 
-Ensure your `~/.config/opencode/config.json` contains the MCP configuration:
+Ensure `~/.config/opencode/opencode.json` configures the Context7 MCP server. If using an API key, set it in the environment and use V2 environment substitution:
 
 ```json
 {
   "mcp": {
-    "context7": {
-      "type": "remote",
-      "url": "https://mcp.context7.com/mcp",
-      "enabled": true
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "oauth": false,
+        "headers": { "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}" }
+      }
     }
   }
 }

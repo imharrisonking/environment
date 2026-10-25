@@ -14,15 +14,16 @@ Real-time web search powered by Exa AI, providing up-to-date information and liv
 
 ## Prerequisites
 
-Ensure your `~/.config/opencode/config.json` contains the MCP configuration:
+Ensure `~/.config/opencode/opencode.json` configures the WebSearch MCP server:
 
 ```json
 {
   "mcp": {
-    "websearch": {
-      "type": "remote",
-      "url": "https://mcp.exa.ai/mcp?tools=web_search_exa",
-      "enabled": true
+    "servers": {
+      "websearch": {
+        "type": "remote",
+        "url": "https://mcp.exa.ai/mcp?tools=web_search_exa"
+      }
     }
   }
 }

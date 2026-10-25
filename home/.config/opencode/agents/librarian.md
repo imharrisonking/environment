@@ -1,16 +1,7 @@
 ---
 description: Documentation specialist for requirement management and knowledge retrieval
 mode: subagent
-"model": "github-copilot/gpt-5.6-luna"
-temperature: 0.3
-tools:
-  bash: true
-  read: true
-  glob: true
-  ripgrep: true
-  webfetch: true
-  write: true
-  edit: true
+model: github-copilot/gpt-5.6-luna
 ---
 
 # Librarian Agent

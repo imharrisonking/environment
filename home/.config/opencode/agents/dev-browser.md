@@ -1,31 +1,42 @@
 ---
 description: Inspect and test frontend/UI and websites interactively. Use for non-webfetch UI checks, localhost port inspection, browser console logs, and whenever browser automation is mentioned. Uses agent-browser CLI.
-"model": "github-copilot/gpt-5.6-luna"
+model: github-copilot/gpt-5.6-luna
 mode: subagent
-temperature: 0.3
-tools:
-  write: false
-  edit: false
-  bash: true
-  read: true
-  ripgrep: true
-  glob: true
-permission:
-  edit: deny
-  write: deny
-  webfetch: deny
-  read:
-    "/run/user/1000/agent-browser/tmp/*": allow
-  bash:
-    "agent-browser": allow
-    "lsof*": allow
-    "netstat*": allow
-    "ps*": allow
-    "docker ps": allow
-    "kill*": deny
-    "rm*": deny
-  ripgrep: allow
 hidden: false
+permissions:
+  - action: read
+    resource: "/run/user/1000/agent-browser/tmp/*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: deny
+  - action: webfetch
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: "agent-browser"
+    effect: allow
+  - action: shell
+    resource: "lsof*"
+    effect: allow
+  - action: shell
+    resource: "netstat*"
+    effect: allow
+  - action: shell
+    resource: "ps*"
+    effect: allow
+  - action: shell
+    resource: "docker ps"
+    effect: allow
+  - action: shell
+    resource: "kill*"
+    effect: deny
+  - action: shell
+    resource: "rm*"
+    effect: deny
+  - action: grep
+    resource: "*"
+    effect: allow
 ---
 Use `agent-browser` CLI to:
 - Navigate target URLs or localhost apps

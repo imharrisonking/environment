@@ -1,6 +1,6 @@
 # OpenCode Agents Reference
 
-This directory contains custom agent definitions for OpenCode, including an **Autonomous Agent Harness** inspired by Geoffrey Huntley's [Ralf pattern](https://ghuntley.com/ralph/).
+This directory contains OpenCode agent definitions and setup guidance. The Architect/Metis/Ralph/Coder autonomous harness described below is historical design documentation, not an installed workflow: those agent definitions and Ralph scripts are absent from this configuration. The active custom agents are the files under `agents/`; delegation defaults to OpenCode's built-in `general` subagent.
 
 ## Overview: The Autonomous Agent Harness
 
@@ -40,7 +40,7 @@ The harness consists of three specialized agents that work together in a loop to
 
 ## Autonomous Agents
 
-### Architect (`agent/architect.md`)
+### Architect (historical; no installed agent definition)
 
 **Description**: Project discovery and specification agent. Conducts deep interviews to generate high-quality project documentation using a "SolidType-quality" foundation approach.
 
@@ -59,22 +59,22 @@ The harness consists of three specialized agents that work together in a loop to
 - If yes, reads and extracts: Mission, Problem, Solution, MVP, ICP, GTM
 
 **Phase 1: Overview Discovery (The Charter)**
-- Calls `skill/generate-overview` to create `docs/OVERVIEW.md`
+- Calls the `generate-overview` skill to create `docs/OVERVIEW.md`
 - Covers: Identity, Strategic Choices, Scope, Principles, User Journey, Testing
 
 **Phase 2: Architecture Discovery (The Blueprint)**
-- Calls `skill/generate-architecture` to create `docs/ARCHITECTURE.md`
+- Calls the `generate-architecture` skill to create `docs/ARCHITECTURE.md`
 - Covers: Stack, Structure, Data Flow, Decisions
 
 **Phase 3: Status & Roadmap (The Strategy)**
-- Calls `skill/generate-status` to create `docs/STATUS.md`
+- Calls the `generate-status` skill to create `docs/STATUS.md`
 - Covers: Phasing Strategy, Key Milestones
 
 **Phase 4: Execution Initialization (The Handoff)**
 - Translates Strategy (`docs/`) into Actionable Specs (`specs/plan/`)
-- Generates Master Plan via `skill/generate-master-plan` → `specs/plan/00-overview.md`
+- Generates Master Plan via the `generate-master-plan` skill → `specs/plan/00-overview.md`
 - Identifies next phase and conducts deep spec interview
-- Generates Phase Spec via `skill/generate-spec` → `specs/plan/XX-[name].md`
+- Generates Phase Spec via the `generate-spec` skill → `specs/plan/XX-[name].md`
 
 **Key Characteristics**:
 - Always reads `docs/` before generating `specs/`
@@ -83,7 +83,7 @@ The harness consists of three specialized agents that work together in a loop to
 
 ---
 
-### Metis (`agent/metis.md`)
+### Metis (historical; no installed agent definition)
 
 **Description**: Architecture & Planning agent. Generates the PRD and Execution Plan for Ralph. Responsible for translating the current active phase into a prioritized tactical execution plan.
 
@@ -136,7 +136,7 @@ Outputs the Execution Plan with strict prioritization:
 
 ---
 
-### Ralph (`agent/ralph.md`)
+### Ralph (historical; no installed agent definition)
 
 **Description**: Execution agent that implements tasks from `specs/prd.json` in a loop with intelligent priority handling. Coordinates specialized sub-agents (Boomerang) to handle complex coding tasks.
 
@@ -176,7 +176,7 @@ Outputs the Execution Plan with strict prioritization:
 **Primary Interaction Loop**:
 1. Check for blockers in `specs/state/progress.md`
 2. Pick the next high-priority task from `specs/prd.json`
-3. Execute via Boomerang (orchestrating coder/build/dev-browser sub-agents)
+3. Delegate through the custom plugin tools to the built-in `general`/`explore` subagents or an installed custom subagent
 4. Verify the changes
 5. Update `specs/state/progress.md` with completion status
 
@@ -190,17 +190,13 @@ Outputs the Execution Plan with strict prioritization:
 
 ## Available Sub-Agents
 
-### Coder (`coder.md`)
+### Coder (historical; no installed agent definition)
 
 **Description**: Implementation-focused subagent for coding tasks delegated by an orchestrator agent.
 
 **When to Use**: Invoked automatically by orchestration agent for specific coding tasks. Also can be used directly for focused implementation work.
 
-**Mode**: Subagent (typically invoked by Ralph)
-**Temperature**: 0.2 (very focused, minimal creativity)
-**Tools**: bash, edit, write, read, glob, grep
-
-**Key Characteristic**: Stays focused on assigned task, doesn't expand scope unless necessary. Provides clear summaries of changes, decisions, and notes for orchestrator.
+This describes the former Coder role only. No custom Coder agent is currently installed; use the built-in `general` agent for delegated implementation work.
 
 ---
 
