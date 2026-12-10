@@ -18,6 +18,10 @@ return {
             ignored = false,
             respect_gitignore = false,
         },
+        image = {
+            enabled = true,
+            force = true,
+        },
         indent = { enabled = false },
         input = { enabled = true },
         notifier = {
