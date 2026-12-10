@@ -1,6 +1,6 @@
 return {
   'vimpostor/vim-tpipeline',
-  enabled = true,
+  enabled = false,
   config = function()
     -- Enable true colors for proper color translation
     vim.opt.termguicolors = true

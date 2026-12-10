@@ -30,6 +30,11 @@ return {
         },
         picker = {
             enabled = true,
+            formatters = {
+                file = {
+                    icon_width = 3,
+                },
+            },
             sources = {
                 files = {
                     hidden = true,

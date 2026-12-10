@@ -11,6 +11,18 @@ return {
         local barbecue_ui = require 'barbecue.ui'
         local original_update = barbecue_ui.update
 
+        -- Add one extra space between every barbecue icon (file + kind) and its text
+        -- so wide Nerd Font glyphs keep a visible 1-space gap without padding icons globally.
+        local Entry = require 'barbecue.ui.entry'
+        local original_entry_to_string = Entry.to_string
+        Entry.to_string = function(self)
+            local str = original_entry_to_string(self)
+            if self.icon ~= nil then
+                str = str:gsub('(%%#barbecue_normal#) (%%#)', '%1  %2', 1)
+            end
+            return str
+        end
+
         local base_kind_icons = {
             File = '󰈙',
             Module = '󰏗',
@@ -48,8 +60,8 @@ return {
             return icons
         end
 
-        -- Always keep a trailing space so icon + symbol name are readable.
-        local kind_icons = build_kind_icons(true)
+        -- Barbecue adds its own spacing after kind icons, so keep glyphs unpadded.
+        local kind_icons = build_kind_icons(false)
 
         local ok_navic, navic = pcall(require, 'nvim-navic')
 
@@ -63,15 +75,11 @@ return {
         local function theme_colors()
             return {
                 text = hl_fg 'Normal' or '#ffffff',
-                -- Prefer hint/info blue-ish theme colors for modified indicator (M)
-                git_change = hl_fg 'DiagnosticHint'
-                    or hl_fg 'DiagnosticInfo'
-                    or hl_fg 'Directory'
-                    or hl_fg 'Function'
-                    or hl_fg 'GitSignsChange'
+                git_change = hl_fg 'GitSignsChange'
                     or hl_fg 'DiffChange'
                     or hl_fg 'Changed'
-                    or '#7aa2f7',
+                    or hl_fg 'DiagnosticWarn'
+                    or '#d9ba73',
                 git_add = hl_fg 'GitSignsAdd' or hl_fg 'DiffAdd' or hl_fg 'Added' or '#666E40',
             }
         end
