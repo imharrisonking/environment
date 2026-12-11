@@ -102,7 +102,23 @@ export PATH="$HOME/.cargo/bin:$PATH"
 export PATH="$HOME/.local/share/bob/nvim-bin:$PATH"
 export PATH="$HOME/.platformio/penv/bin:$PATH"
 
+# Use Homebrew Python 3.14 globally instead of PlatformIO's private Python.
+if [ -d /opt/homebrew/opt/python@3.14/bin ]; then
+  export PATH="/opt/homebrew/opt/python@3.14/libexec/bin:/opt/homebrew/opt/python@3.14/bin:$PATH"
+elif [ -d /usr/local/opt/python@3.14/bin ]; then
+  export PATH="/usr/local/opt/python@3.14/libexec/bin:/usr/local/opt/python@3.14/bin:$PATH"
+fi
+
 bob use >/dev/null 2>&1 || true
+# Spark 3.5 requires Java 8, 11 or 17; prefer Homebrew's Java 17.
+if [ -d /opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ]; then
+  export JAVA_HOME="/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home"
+  export PATH="$JAVA_HOME/bin:$PATH"
+elif [ -d /usr/local/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ]; then
+  export JAVA_HOME="/usr/local/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home"
+  export PATH="$JAVA_HOME/bin:$PATH"
+fi
+
 # Homebrew LLVM is keg-only (deliberately not linked into /opt/homebrew/bin
 # to avoid clashing with Apple's clang). Add its bin dir so clang-tidy,
 # the newer clangd, llvm-symbolizer, etc. are callable by name.
@@ -111,6 +127,27 @@ if [ -d /opt/homebrew/opt/llvm/bin ]; then
 elif [ -d /usr/local/opt/llvm/bin ]; then
   export PATH="/usr/local/opt/llvm/bin:$PATH"
 fi
+
+# tmux: keep its server socket out of macOS's /tmp purge zone.
+# macOS's daily periodic cleanup (110.clean-tmps) removes /tmp files not
+# accessed in 3+ days. If that deletes the tmux socket, a running server is
+# orphaned: new clients (`tmux attach`), vim-tmux-navigator's `tmux select-pane`
+# hand-offs and tpipeline refreshes all fail with "no server running" even
+# though the server is still alive. tmux 3.6 only honours TMUX_TMPDIR for
+# named (-L) sockets, not the default one, so pin the socket to an explicit
+# persistent path instead.
+export TMUX_SOCK="$HOME/.cache/tmux/main"
+[[ -d "$HOME/.cache/tmux" ]] || mkdir -p "$HOME/.cache/tmux"
+tmux() {
+  # Route interactive tmux calls to the stable socket path, unless the caller
+  # already chose a socket with -S/-L. Clients spawned from inside a pane
+  # don't need this: they resolve the socket from the $TMUX env var.
+  if [[ "$1" = -S* || "$1" = -L* ]]; then
+    command tmux "$@"
+  else
+    command tmux -S "$TMUX_SOCK" "$@"
+  fi
+}
 
 # Zoxide initialization
 eval "$(zoxide init zsh)"
@@ -150,7 +187,7 @@ export PATH=/Users/harrisonking/.opencode/bin:$PATH
 # Ctrl+L / Ctrl+Shift+L usually both send ^L in terminal emulators.
 clear-screen-with-padding() {
   zle -I
-  printf '\033[2J\033[H\n'
+  command clear
   zle reset-prompt
 }
 
@@ -163,3 +200,8 @@ bindkey -M vicmd '^L' clear-screen-with-padding
 
 # Jira CLI configuration
 export JIRA_API_TOKEN="$(security find-generic-password -a "$USER" -s "jira-api-token" -w)"
+
+# Generated for envman. Do not edit.
+[ -s "$HOME/.config/envman/load.sh" ] && source "$HOME/.config/envman/load.sh"
+
+. "$HOME/.local/share/../bin/env"
