@@ -5,8 +5,9 @@ Cross-platform dotfiles and bootstrap scripts for macOS and Linux (Ubuntu/Debian
 ## Quick Start
 
 ```bash
-git clone https://github.com/imharrisonking/environment.git ~/environment
-cd ~/environment
+mkdir -p ~/dev
+git clone https://github.com/imharrisonking/environment.git ~/dev/environment
+cd ~/dev/environment
 
 # 1. Install system packages and CLI tools (Homebrew on macOS, apt on Linux)
 ./packages/install
@@ -55,7 +56,7 @@ the configuration is available. To install Bob/Neovim or repair an existing setu
 without rerunning all package installs:
 
 ```bash
-cd ~/environment
+cd ~/dev/environment
 git pull
 bash packages/setup-neovim
 exec zsh
