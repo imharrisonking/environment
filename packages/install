@@ -157,6 +157,14 @@ if ! command -v lazygit >/dev/null 2>&1; then
     fi
 fi
 
+# Rex Server (Linux; macOS uses the native app from https://www.superlogical.com/rex/download)
+if [[ "$OSTYPE" != "darwin"* ]] && ! command -v rex >/dev/null 2>&1; then
+    echo "Installing Rex Server..."
+    curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh
+    # Enable user systemd service + lingering if running under a systemd login session
+    rex server install || echo "Note: run 'rex server install' from a normal SSH login session to enable boot/linger."
+fi
+
 # Install via npm (global packages)
 if command -v npm >/dev/null 2>&1; then
     echo "Installing npm packages..."
