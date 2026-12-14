@@ -2,79 +2,72 @@
   "$schema": "https://opencode.ai/theme.json",
   "defs": {
     "dark_bg": "#101010",
-    "dark_panel": "#161616",
-    "dark_element": "#1e1e1e",
-    "dark_border_subtle": "#242424",
-    "dark_border": "#333333",
-    "dark_border_active": "#555555",
-    "dark_text": "#c1c1c1",
-    "dark_text_bright": "#e0e0e0",
-    "dark_subtext": "#aaaaaa",
+    "dark_panel": "#1a1a1a",
+    "dark_element": "#272727",
+    "dark_border_subtle": "#1e1e1e",
+    "dark_border": "#272727",
+    "dark_border_active": "#474747",
+    "dark_fg": "#b0b0b0",
+    "dark_emphasis": "#ffffff",
     "dark_muted": "#777777",
-    "dark_dim": "#555555",
-    "dark_accent": "#bbbbbb",
-    "dark_secondary": "#999999",
-    "dark_red": "#ff7676",
-    "dark_red_bright": "#ff5733",
-    "dark_green": "#a3d6a3",
-    "dark_green_bright": "#86cd82",
-    "dark_diff_add_bg": "#172217",
-    "dark_diff_rem_bg": "#261616",
+    "dark_comment": "#50585d",
+    "dark_dim": "#474747",
+    "dark_const": "#d9ba73",
+    "dark_success": "#86cd82",
+    "dark_danger": "#ff7676",
+    "dark_diff_add_bg": "#162016",
+    "dark_diff_rem_bg": "#231515",
 
     "light_bg": "#faf9f5",
     "light_panel": "#f2f1ec",
     "light_element": "#ebebeb",
-    "light_border_subtle": "#e2e1dc",
-    "light_border": "#d0cfc9",
-    "light_border_active": "#6a6a6a",
-    "light_text": "#101010",
-    "light_text_bright": "#000000",
-    "light_subtext": "#3d3d3d",
-    "light_muted": "#6a6a6a",
-    "light_dim": "#969ba5",
-    "light_accent": "#007d7d",
-    "light_secondary": "#3d3d3d",
-    "light_red": "#ca0043",
-    "light_red_bright": "#f30052",
-    "light_green": "#407f00",
-    "light_green_bright": "#4f9a00",
-    "light_amber": "#926200",
-    "light_magenta": "#a200d1",
+    "light_border_subtle": "#e6e5e0",
+    "light_border": "#d6d5d0",
+    "light_border_active": "#969ba5",
+    "light_fg": "#101010",
+    "light_emphasis": "#000000",
+    "light_muted": "#525252",
+    "light_type": "#3d3d3d",
+    "light_comment": "#969ba5",
+    "light_dim": "#cccccc",
+    "light_const": "#b07700",
+    "light_success": "#407f00",
+    "light_danger": "#ca0043",
     "light_diff_add_bg": "#eaf4e2",
     "light_diff_rem_bg": "#f9e6ec"
   },
   "theme": {
     "primary": {
-      "dark": "dark_text_bright",
-      "light": "light_text_bright"
+      "dark": "dark_emphasis",
+      "light": "light_emphasis"
     },
     "secondary": {
-      "dark": "dark_secondary",
-      "light": "light_secondary"
+      "dark": "dark_muted",
+      "light": "light_muted"
     },
     "accent": {
-      "dark": "dark_green",
-      "light": "light_accent"
+      "dark": "dark_fg",
+      "light": "light_fg"
     },
     "error": {
-      "dark": "dark_red",
-      "light": "light_red"
+      "dark": "dark_danger",
+      "light": "light_danger"
     },
     "warning": {
-      "dark": "dark_red_bright",
-      "light": "light_amber"
+      "dark": "dark_const",
+      "light": "light_const"
     },
     "success": {
-      "dark": "dark_green",
-      "light": "light_green"
+      "dark": "dark_success",
+      "light": "light_success"
     },
     "info": {
-      "dark": "dark_accent",
-      "light": "light_accent"
+      "dark": "dark_fg",
+      "light": "light_fg"
     },
     "text": {
-      "dark": "dark_text",
-      "light": "light_text"
+      "dark": "dark_fg",
+      "light": "light_fg"
     },
     "textMuted": {
       "dark": "dark_muted",
@@ -105,28 +98,28 @@
       "light": "light_border_subtle"
     },
     "diffAdded": {
-      "dark": "dark_green",
-      "light": "light_green"
+      "dark": "dark_success",
+      "light": "light_success"
     },
     "diffRemoved": {
-      "dark": "dark_red",
-      "light": "light_red"
+      "dark": "dark_danger",
+      "light": "light_danger"
     },
     "diffContext": {
       "dark": "dark_muted",
       "light": "light_muted"
     },
     "diffHunkHeader": {
-      "dark": "dark_dim",
-      "light": "light_dim"
+      "dark": "dark_comment",
+      "light": "light_comment"
     },
     "diffHighlightAdded": {
-      "dark": "dark_green_bright",
-      "light": "light_green_bright"
+      "dark": "dark_success",
+      "light": "light_success"
     },
     "diffHighlightRemoved": {
-      "dark": "dark_red_bright",
-      "light": "light_red_bright"
+      "dark": "dark_danger",
+      "light": "light_danger"
     },
     "diffAddedBg": {
       "dark": "dark_diff_add_bg",
@@ -142,7 +135,7 @@
     },
     "diffLineNumber": {
       "dark": "dark_dim",
-      "light": "light_dim"
+      "light": "light_comment"
     },
     "diffAddedLineNumberBg": {
       "dark": "dark_diff_add_bg",
@@ -153,96 +146,96 @@
       "light": "light_diff_rem_bg"
     },
     "markdownText": {
-      "dark": "dark_text",
-      "light": "light_text"
+      "dark": "dark_fg",
+      "light": "light_fg"
     },
     "markdownHeading": {
-      "dark": "dark_text_bright",
-      "light": "light_text_bright"
+      "dark": "dark_emphasis",
+      "light": "light_emphasis"
     },
     "markdownLink": {
-      "dark": "dark_accent",
-      "light": "light_accent"
+      "dark": "dark_muted",
+      "light": "light_muted"
     },
     "markdownLinkText": {
-      "dark": "dark_text_bright",
-      "light": "light_accent"
+      "dark": "dark_emphasis",
+      "light": "light_emphasis"
     },
     "markdownCode": {
-      "dark": "dark_green",
-      "light": "light_green"
+      "dark": "dark_emphasis",
+      "light": "light_emphasis"
     },
     "markdownBlockQuote": {
       "dark": "dark_muted",
       "light": "light_muted"
     },
     "markdownEmph": {
-      "dark": "dark_subtext",
-      "light": "light_subtext"
+      "dark": "dark_fg",
+      "light": "light_fg"
     },
     "markdownStrong": {
-      "dark": "dark_text_bright",
-      "light": "light_text_bright"
+      "dark": "dark_emphasis",
+      "light": "light_emphasis"
     },
     "markdownHorizontalRule": {
-      "dark": "dark_border",
-      "light": "light_border"
-    },
-    "markdownListItem": {
-      "dark": "dark_accent",
-      "light": "light_subtext"
-    },
-    "markdownListEnumeration": {
-      "dark": "dark_secondary",
-      "light": "light_subtext"
-    },
-    "markdownImage": {
-      "dark": "dark_accent",
-      "light": "light_magenta"
-    },
-    "markdownImageText": {
-      "dark": "dark_subtext",
-      "light": "light_accent"
-    },
-    "markdownCodeBlock": {
-      "dark": "dark_text",
-      "light": "light_text"
-    },
-    "syntaxComment": {
       "dark": "dark_dim",
       "light": "light_dim"
     },
+    "markdownListItem": {
+      "dark": "dark_muted",
+      "light": "light_muted"
+    },
+    "markdownListEnumeration": {
+      "dark": "dark_muted",
+      "light": "light_muted"
+    },
+    "markdownImage": {
+      "dark": "dark_muted",
+      "light": "light_muted"
+    },
+    "markdownImageText": {
+      "dark": "dark_fg",
+      "light": "light_fg"
+    },
+    "markdownCodeBlock": {
+      "dark": "dark_fg",
+      "light": "light_fg"
+    },
+    "syntaxComment": {
+      "dark": "dark_comment",
+      "light": "light_comment"
+    },
     "syntaxKeyword": {
-      "dark": "dark_text_bright",
-      "light": "light_text_bright"
+      "dark": "dark_muted",
+      "light": "light_muted"
     },
     "syntaxFunction": {
-      "dark": "dark_accent",
-      "light": "light_accent"
+      "dark": "dark_emphasis",
+      "light": "light_emphasis"
     },
     "syntaxVariable": {
-      "dark": "dark_text",
-      "light": "light_text"
+      "dark": "dark_fg",
+      "light": "light_fg"
     },
     "syntaxString": {
-      "dark": "dark_green",
-      "light": "light_green"
+      "dark": "dark_emphasis",
+      "light": "light_fg"
     },
     "syntaxNumber": {
-      "dark": "dark_red",
-      "light": "light_red"
+      "dark": "dark_const",
+      "light": "light_const"
     },
     "syntaxType": {
-      "dark": "dark_subtext",
-      "light": "light_amber"
+      "dark": "dark_muted",
+      "light": "light_type"
     },
     "syntaxOperator": {
-      "dark": "dark_secondary",
-      "light": "light_subtext"
+      "dark": "dark_muted",
+      "light": "light_type"
     },
     "syntaxPunctuation": {
       "dark": "dark_muted",
-      "light": "light_muted"
+      "light": "light_type"
     }
   }
 }
