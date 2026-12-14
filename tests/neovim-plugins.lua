@@ -8,21 +8,8 @@ local ok, err = xpcall(function()
   local plugins = repo .. '/home/.config/nvim/lua/custom/plugins/'
   local ts = dofile(plugins .. 'treesitter.lua')
   local objects = dofile(plugins .. 'textobjects.lua')
-  local image = dofile(plugins .. 'pyworks.lua')[2]
-  assert(image.build == false and image.rocks == nil, 'image.nvim must not build Lua rocks')
-  local image_options
-  local configure_image = image.config
-  image.config = function(...)
-    local api = require('image')
-    local setup = api.setup
-    api.setup = function(opts)
-      image_options = opts
-      return setup(opts)
-    end
-    configure_image(...)
-    api.setup = setup
-  end
-  require('lazy').setup({ { 'folke/lazy.nvim', branch = 'stable' }, ts, objects, image }, {
+  assert(vim.fn.filereadable(plugins .. 'pyworks.lua') == 0, 'Notebook integration should be removed')
+  require('lazy').setup({ { 'folke/lazy.nvim', branch = 'stable' }, ts, objects }, {
     root = root,
     lockfile = root .. '/lazy-lock.json',
     rocks = { enabled = false },
@@ -59,11 +46,9 @@ local ok, err = xpcall(function()
   for _, key in ipairs({ 'af', 'if', 'ac', 'ic', 'as' }) do
     assert(type(vim.fn.maparg(key, 'x', false, true).callback) == 'function', key .. ' mapping missing')
   end
-  require('lazy').load({ plugins = { 'image.nvim' } })
-  assert(image_options and image_options.processor == 'magick_cli')
   assert(vim.fn.isdirectory(vim.fn.stdpath('data') .. '/lazy-rocks/hererocks') == 0,
     'Unexpected hererocks build')
-  print('PASS: parsers, highlighting, indentation, textobject movement, and rock-free image setup')
+  print('PASS: parsers, highlighting, indentation, textobject movement, and no notebook integration')
 end, debug.traceback)
 if not ok then
   vim.api.nvim_err_writeln(err)
