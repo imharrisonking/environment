@@ -16,7 +16,7 @@ fd-find
 ripgrep
 bat
 fzf
-neovim
+# Neovim is installed through Bob by packages/setup-neovim.
 tmux
 zsh
 openssh-client

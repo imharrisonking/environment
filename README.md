@@ -47,6 +47,29 @@ Restart your shell or run `source ~/.zshrc` once complete.
         └── <hostname>/    # Optional host-specific package lists
 ```
 
+## Neovim via Bob
+
+The package installer uses Bob rather than installing Neovim through apt or Homebrew.
+It selects the current stable release and checks that the LSP logging API used by
+the configuration is available. To install Bob/Neovim or repair an existing setup
+without rerunning all package installs:
+
+```bash
+cd ~/environment
+git pull
+bash packages/setup-neovim
+exec zsh
+```
+
+Bob is installed using Cargo if missing (run `./packages/install` first if Cargo
+is unavailable). To select an exact release, run
+`NVIM_VERSION=0.x.y bash packages/setup-neovim`, substituting a real release.
+The shell puts `~/.local/share/bob/nvim-bin` ahead of system binaries. Check
+`command -v nvim` and `nvim --version` after opening a new shell. Existing
+system-managed Neovim installations are not automatically removed.
+
+This verifies the Neovim executable and required API, not a full plugin startup.
+
 ## Machine-Specific Overrides & Secrets
 
 - Put local, machine-specific, or work-only shell config in `~/.zshrc.local` (sourced automatically at the end of `~/.zshrc` if present, and never tracked in git).

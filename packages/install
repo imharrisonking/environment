@@ -190,6 +190,13 @@ if ! command -v rustc >/dev/null 2>&1; then
     [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 fi
 
+# Make an existing Cargo installation available in this non-login shell too.
+if [ -f "$HOME/.cargo/env" ]; then
+    . "$HOME/.cargo/env"
+fi
+
+bash "$SCRIPT_DIR/setup-neovim"
+
 # Install Cargo packages
 if command -v cargo >/dev/null 2>&1; then
     echo "Installing Cargo packages..."
