@@ -1,0 +1,26 @@
+#!/bin/bash
+# Can also be run on its own: bash packages/setup-neovim
+set -euo pipefail
+
+export PATH="$HOME/.local/share/bob/nvim-bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+
+if ! command -v bob >/dev/null 2>&1; then
+    if ! command -v cargo >/dev/null 2>&1; then
+        echo "Error: Bob needs installing. Run ./packages/install to set up Rust/Cargo first." >&2
+        exit 1
+    fi
+    cargo install bob-nvim --locked
+fi
+
+# An explicit setup operation, not a network/update operation on shell startup.
+# An exact version can be requested with NVIM_VERSION=0.x.y.
+bob use "${NVIM_VERSION:-stable}"
+
+# Verify Bob's executable directly rather than accidentally testing /usr/bin/nvim.
+NVIM="$HOME/.local/share/bob/nvim-bin/nvim"
+"$NVIM" --version
+"$NVIM" --headless -u NONE -i NONE \
+    -c "lua if not (vim.lsp.log and type(vim.lsp.log.set_level) == 'function') then vim.api.nvim_err_writeln('Selected Neovim is too old: vim.lsp.log.set_level is missing'); vim.cmd('cquit 1') end" \
+    -c 'qa!'
+
+echo 'Bob-managed Neovim is ready. Open a new shell or run: exec zsh'
