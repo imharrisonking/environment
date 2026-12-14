@@ -23,4 +23,5 @@ node_modules/
 home/.config/gh/
 home/.config/.wrangler/
 home/.config/chromium/
+home/.config/github-copilot/auth.db*
 home/.config/opencode/service.json
