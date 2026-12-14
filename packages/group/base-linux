@@ -47,7 +47,6 @@ nodejs
 npm
 golang-go
 default-jre
-mysql-client
 mariadb-client
 postgresql-client
 mono-complete

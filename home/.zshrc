@@ -67,15 +67,13 @@ source $ZSH/oh-my-zsh.sh
 # Custom configurations
 for f in ~/environment/custom/*; do source $f; done
 
-# Shell autoloads and completions
+# Shell autoloads and completions (Oh-My-Zsh already runs compinit)
 autoload -U promptinit
 promptinit
-autoload -U compinit
-compinit
 autoload -U bashcompinit
 bashcompinit
 setopt NO_BEEP
-complete -C aws_completer aws
+command -v aws_completer >/dev/null 2>&1 && complete -C aws_completer aws
 
 # Eval command support
 if [[ $1 == eval ]]
@@ -150,7 +148,7 @@ tmux() {
 }
 
 # Zoxide initialization
-eval "$(zoxide init zsh)"
+command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
 
 # Corporate certificates
 if [ -f "$HOME/.certs/combined-corporate-certs.pem" ]; then
@@ -178,10 +176,7 @@ export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || pr
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
 # Added by Antigravity
-export PATH="/Users/harrisonking/.antigravity/antigravity/bin:$PATH"
-
-# opencode
-export PATH=/Users/harrisonking/.opencode/bin:$PATH
+[ -d "$HOME/.antigravity/antigravity/bin" ] && export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
 
 # Clear screen while keeping multi-line prompts visible.
 # Ctrl+L / Ctrl+Shift+L usually both send ^L in terminal emulators.
@@ -198,10 +193,19 @@ bindkey '^L' clear-screen-with-padding
 bindkey -M viins '^L' clear-screen-with-padding
 bindkey -M vicmd '^L' clear-screen-with-padding
 
-# Jira CLI configuration
-export JIRA_API_TOKEN="$(security find-generic-password -a "$USER" -s "jira-api-token" -w)"
+# Jira CLI configuration (macOS Keychain)
+if [[ "$OSTYPE" == "darwin"* ]] && command -v security >/dev/null 2>&1; then
+  JIRA_API_TOKEN="$(security find-generic-password -a "$USER" -s "jira-api-token" -w 2>/dev/null || true)"
+  [ -n "$JIRA_API_TOKEN" ] && export JIRA_API_TOKEN
+fi
 
 # Generated for envman. Do not edit.
 [ -s "$HOME/.config/envman/load.sh" ] && source "$HOME/.config/envman/load.sh"
 
-. "$HOME/.local/share/../bin/env"
+[ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
+
+# Ensure ~/.local/bin is in PATH
+export PATH="$HOME/.local/bin:$PATH"
+
+# Machine-local overrides (untracked)
+[ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"

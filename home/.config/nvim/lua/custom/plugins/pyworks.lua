@@ -52,6 +52,7 @@ return {
   -- Image display
   {
     "3rd/image.nvim",
+    rocks = { "magick" },
     config = function()
       require("image").setup({
         backend = "kitty",

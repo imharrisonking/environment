@@ -100,8 +100,16 @@ return {
         {
             '<leader>e',
             function()
+                local cwd = vim.uv.cwd()
+                if not cwd or cwd == '' or vim.fn.isdirectory(cwd) ~= 1 then
+                    cwd = vim.fn.getcwd()
+                end
+                if not cwd or cwd == '' or vim.fn.isdirectory(cwd) ~= 1 then
+                    local buf_dir = vim.fn.expand '%:p:h'
+                    cwd = (buf_dir ~= '' and vim.fn.isdirectory(buf_dir) == 1) and buf_dir or vim.uv.os_homedir()
+                end
                 Snacks.picker.explorer {
-                    cwd = vim.uv.cwd(),
+                    cwd = cwd,
                     hidden = true,
                     ignored = true,
                     no_ignore = true,
@@ -118,7 +126,16 @@ return {
         {
             '<leader><tab>',
             function()
+                local cwd = vim.uv.cwd()
+                if not cwd or cwd == '' or vim.fn.isdirectory(cwd) ~= 1 then
+                    cwd = vim.fn.getcwd()
+                end
+                if not cwd or cwd == '' or vim.fn.isdirectory(cwd) ~= 1 then
+                    local buf_dir = vim.fn.expand '%:p:h'
+                    cwd = (buf_dir ~= '' and vim.fn.isdirectory(buf_dir) == 1) and buf_dir or vim.uv.os_homedir()
+                end
                 Snacks.explorer {
+                    cwd = cwd,
                     hidden = true,
                     git_untracked = true,
                     git_status = true,

@@ -2,8 +2,13 @@
 
 alias clear='printf "\033c"'
 alias vim=nvim
-alias ls="ls --color -G"
-alias la="ls -la --color -G"
+if [[ "$OSTYPE" == "darwin"* ]]; then
+  alias ls="ls -G"
+  alias la="ls -la -G"
+else
+  alias ls="ls --color=auto"
+  alias la="ls -la --color=auto"
+fi
 alias pip="python3 -m pip"
 alias pip3="python3 -m pip"
 

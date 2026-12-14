@@ -1,7 +1,15 @@
 #!/bin/bash
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if ! command -v stow >/dev/null 2>&1; then
+    echo "Error: GNU stow is not installed. Run ./packages/install first." >&2
+    exit 1
+fi
 
 echo "Setting up dotfiles..."
-stow -R -v -t ~ -d ~/environment/home .
+stow -R -v -t ~ -d "$SCRIPT_DIR/home" .
 
 echo "Environment setup complete!"
 echo "You may need to restart your shell or run: source ~/.zshrc"

@@ -32,6 +32,19 @@
         "type": "remote",
         "url": "https://mcp.grep.app",
         "disabled": false
+      },
+      "aws-mcp": {
+        "type": "local",
+        "command": [
+          "uvx",
+          "mcp-proxy-for-aws@latest",
+          "https://aws-mcp.us-east-1.api.aws/mcp",
+          "--metadata",
+          "INSTALL_SOURCE=aws-cli"
+        ],
+        "environment": {
+          "AWS_MCP_PROXY_PROFILES": "personal"
+        }
       }
     }
   }

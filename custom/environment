@@ -12,28 +12,28 @@ if [ -d "$HOME/.local/bin" ] ; then
     export PATH="$HOME/.local/bin:$PATH"
 fi
 
-# SSH Agent Management
-SSH_ENV="$HOME/.ssh/agent-environment"
+# SSH Agent Management (Linux only, and only if no agent/forwarded socket exists)
+if [[ "$OSTYPE" != "darwin"* ]] && [ -z "${SSH_AUTH_SOCK:-}" ]; then
+    SSH_ENV="$HOME/.ssh/agent-environment"
 
-function start_agent {
-    echo "Initialising new SSH agent..."
-    /usr/bin/ssh-agent | sed 's/^echo/#echo/' > "${SSH_ENV}"
-    echo succeeded
-    chmod 600 "${SSH_ENV}"
-    . "${SSH_ENV}" > /dev/null
-    /usr/bin/ssh-add;
-}
-
-# Source SSH settings, if applicable
-if [ -f "${SSH_ENV}" ]; then
-    . "${SSH_ENV}" > /dev/null
-    #ps ${SSH_AGENT_PID} doesn't work under cywgin
-    ps -ef | grep ${SSH_AGENT_PID} | grep ssh-agent$ > /dev/null || {
-        start_agent;
+    start_agent() {
+        echo "Initialising new SSH agent..."
+        /usr/bin/ssh-agent | sed 's/^echo/#echo/' > "${SSH_ENV}"
+        chmod 600 "${SSH_ENV}"
+        . "${SSH_ENV}" > /dev/null
+        /usr/bin/ssh-add
     }
-else
-    start_agent;
+
+    if [ -f "${SSH_ENV}" ]; then
+        . "${SSH_ENV}" > /dev/null
+        ps -ef | grep "${SSH_AGENT_PID}" | grep -q 'ssh-agent$' || start_agent
+    else
+        start_agent
+    fi
 fi
+
+# Go workspace (defined before PATH so $GOPATH/bin resolves)
+export GOPATH=$HOME/dev/gopath
 
 # PATH extensions
 export PATH=$PATH:~/.npm/bin
@@ -58,7 +58,6 @@ else
     export BROWSER=google-chrome-stable
 fi
 
-export GOPATH=$HOME/dev/gopath
 export XDG_CONFIG_HOME=$HOME/.config
 export XDG_CACHE_HOME=$HOME/.cache
 export XDG_DOWNLOADS=$HOME/downloads

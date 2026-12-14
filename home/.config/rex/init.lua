@@ -8,11 +8,40 @@ local function foreground_process(ctx)
   return process and process.foreground
 end
 
+local function block_cwd(ctx)
+  if not ctx.block_id then return nil end
+
+  local process = rex.block.call(terminal, "process", { block_id = ctx.block_id })
+  if process then
+    if process.foreground and process.foreground.cwd then
+      return process.foreground.cwd
+    end
+    if process.ancestors then
+      for _, proc in ipairs(process.ancestors) do
+        if proc.cwd then return proc.cwd end
+      end
+    end
+    if process.child and process.child.cwd then
+      return process.child.cwd
+    end
+  end
+
+  local reported = rex.block.call(terminal, "pwd", { block_id = ctx.block_id })
+  if reported and reported.pwd then
+    local path = reported.pwd:gsub("^file://[^/]*", "")
+    path = path:gsub("%%(%x%x)", function(hex)
+      return string.char(tonumber(hex, 16))
+    end)
+    return path
+  end
+
+  return nil
+end
+
 local function shell_layout(ctx, command)
-  local foreground = foreground_process(ctx)
   return rex.layout.block{
     flavor = terminal .. ".shell",
-    options = { cwd = foreground and foreground.cwd, command = command },
+    options = { cwd = block_cwd(ctx), command = command },
   }
 end
 
@@ -57,12 +86,12 @@ rex.action{
 rex.action{
   name = "split_terminal_here",
   title = "Split Pane in Current Directory",
-  args = { direction = "string" },
+  args = { direction = "string", side = "string?" },
   run = function(ctx, args)
     local split, err = rex.session.new_split{
       anchor_id = ctx.block_id,
       direction = args.direction,
-      side = "after",
+      side = args.side or "after",
       focus = true,
       layout = shell_layout(ctx),
     }
@@ -123,6 +152,12 @@ rex.bind(prefix .. "c", "client.tab.new")
 rex.bind(prefix .. "shift+c", "open_terminal_tab")
 rex.bind(prefix .. "shift+\\", "split_terminal_here", { direction = "horizontal" })
 rex.bind(prefix .. "-", "split_terminal_here", { direction = "vertical" })
+rex.bind("cmd+d", "split_terminal_here", { direction = "horizontal", side = "after" })
+rex.bind("shift+cmd+d", "split_terminal_here", { direction = "vertical", side = "after" })
+rex.bind("shift+cmd+right", "split_terminal_here", { direction = "horizontal", side = "after" })
+rex.bind("shift+cmd+left", "split_terminal_here", { direction = "horizontal", side = "before" })
+rex.bind("shift+cmd+down", "split_terminal_here", { direction = "vertical", side = "after" })
+rex.bind("shift+cmd+up", "split_terminal_here", { direction = "vertical", side = "before" })
 rex.bind(prefix .. "g", "open_terminal_tab", { program = "lazygit" })
 rex.bind(prefix .. "shift+s", "open_terminal_tab", { program = "serpl" })
 rex.bind(prefix .. "o", "open_terminal_tab", { prompt = true })

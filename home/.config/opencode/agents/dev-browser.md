@@ -1,6 +1,6 @@
 ---
 description: Inspect and test frontend/UI and websites interactively. Use for non-webfetch UI checks, localhost port inspection, browser console logs, and whenever browser automation is mentioned. Uses agent-browser CLI.
-model: github-copilot/gpt-5.6-luna
+model: github-copilot/gpt-6-luna
 mode: subagent
 hidden: false
 permissions:

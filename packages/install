@@ -1,146 +1,137 @@
 #!/bin/bash
-export HOST=$(hostname)
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export HOST="$(hostname)"
+
+install_from_file() {
+    local file="$1"
+    [ -f "$file" ] && [ -s "$file" ] || return 0
+
+    echo "Installing packages from $file"
+    if [[ "$OSTYPE" == "darwin"* ]]; then
+        grep -v '^[[:space:]]*#' "$file" | grep -v '^[[:space:]]*$' | while IFS= read -r package; do
+            if [[ "$package" == --cask\ * ]]; then
+                brew install --cask "${package#--cask }"
+            else
+                brew install "$package"
+            fi
+        done
+    else
+        local pkgs
+        pkgs="$(grep -v '^[[:space:]]*#' "$file" | grep -v '^[[:space:]]*$' | tr '\n' ' ' || true)"
+        if [ -n "$pkgs" ]; then
+            # shellcheck disable=SC2086
+            $INSTALLER $pkgs
+        fi
+    fi
+}
 
 # Detect OS and set package manager
 if [[ "$OSTYPE" == "darwin"* ]]; then
     echo "Installing packages for macOS..."
     PACKAGE_SUFFIX="-mac"
-    
-    # Check if Homebrew is installed
-    if ! command -v brew &> /dev/null; then
+
+    if ! command -v brew >/dev/null 2>&1; then
         echo "Installing Homebrew..."
         /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
         eval "$(/opt/homebrew/bin/brew shellenv)"
     fi
-    
+
     INSTALLER="brew install"
 else
     echo "Installing packages for Linux..."
     PACKAGE_SUFFIX="-linux"
-    
-    # Update package list
+
     sudo apt update
     INSTALLER="sudo apt install -y"
 fi
 
 # Install base packages
-BASE_FILE="./group/base$PACKAGE_SUFFIX"
-if [ -f "$BASE_FILE" ]; then
-    echo "Installing base packages from $BASE_FILE"
-    if [ -s "$BASE_FILE" ]; then
-        if [[ "$OSTYPE" == "darwin"* ]]; then
-            # For macOS, install packages one by one to handle comments
-            cat "$BASE_FILE" | grep -v '^#' | grep -v '^$' | while read package; do
-                if [ ! -z "$package" ]; then
-                    $INSTALLER "$package"
-                fi
-            done
-        else
-            # For Linux, install all at once
-            $INSTALLER $(cat "$BASE_FILE" | grep -v '^#' | grep -v '^$' | tr '\n' ' ')
-        fi
-    fi
-fi
+install_from_file "$SCRIPT_DIR/group/base$PACKAGE_SUFFIX"
 
 # Install macOS GUI applications if on macOS
 if [[ "$OSTYPE" == "darwin"* ]]; then
-    MAC_FILE="./group/mac"
-    if [ -f "$MAC_FILE" ]; then
-        echo "Installing macOS applications from $MAC_FILE"
-        if [ -s "$MAC_FILE" ]; then
-            # Handle Homebrew cask installations
-            cat "$MAC_FILE" | grep -v '^#' | grep -v '^$' | while read package; do
-                if [ ! -z "$package" ]; then
-                    if [[ "$package" == --cask* ]]; then
-                        brew install "$package"
-                    else
-                        brew install "$package"
-                    fi
-                fi
-            done
-        fi
-    fi
+    install_from_file "$SCRIPT_DIR/group/mac"
 fi
 
 # Install host-specific packages (copernicus, etc.)
 echo "Checking for host-specific packages for: $HOST"
-for file in ./group/$HOST/*; do
-    if [ -f "$file" ]; then
-        echo "Installing host-specific packages from $file"
-        if [ -s "$file" ]; then
-            if [[ "$OSTYPE" == "darwin"* ]]; then
-                cat "$file" | grep -v '^#' | grep -v '^$' | while read package; do
-                    if [ ! -z "$package" ]; then
-                        $INSTALLER "$package"
-                    fi
-                done
-            else
-                $INSTALLER $(cat "$file" | grep -v '^#' | grep -v '^$' | tr '\n' ' ')
-            fi
-        fi
-    fi
-done
+if [ -d "$SCRIPT_DIR/group/$HOST" ]; then
+    for file in "$SCRIPT_DIR/group/$HOST"/*; do
+        install_from_file "$file"
+    done
+fi
 
 # Install packages that need special handling
 echo "Installing additional tools that require special installation..."
 
 # AWS CLI
-if ! command -v aws &> /dev/null; then
+if ! command -v aws >/dev/null 2>&1; then
     echo "Installing AWS CLI..."
     if [[ "$OSTYPE" == "darwin"* ]]; then
-        # macOS installation
-        curl "https://awscli.amazonaws.com/AWSCLIV2.pkg" -o "AWSCLIV2.pkg"
-        sudo installer -pkg AWSCLIV2.pkg -target /
-        rm AWSCLIV2.pkg
+        curl -fsSL "https://awscli.amazonaws.com/AWSCLIV2.pkg" -o "/tmp/AWSCLIV2.pkg"
+        sudo installer -pkg "/tmp/AWSCLIV2.pkg" -target /
+        rm -f "/tmp/AWSCLIV2.pkg"
     else
-        # Linux installation - detect architecture
-        ARCH=$(uname -m)
-        if [[ "$ARCH" == "aarch64" ]]; then
+        ARCH="$(uname -m)"
+        if [[ "$ARCH" == "aarch64" || "$ARCH" == "arm64" ]]; then
             AWS_ARCH="aarch64"
         else
             AWS_ARCH="x86_64"
         fi
-        curl "https://awscli.amazonaws.com/awscli-exe-linux-${AWS_ARCH}.zip" -o "awscliv2.zip"
-        unzip awscliv2.zip
-        sudo ./aws/install
-        rm -rf awscliv2.zip aws/
+        curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-${AWS_ARCH}.zip" -o "/tmp/awscliv2.zip"
+        unzip -q /tmp/awscliv2.zip -d /tmp/awscli-install
+        sudo /tmp/awscli-install/aws/install
+        rm -rf /tmp/awscliv2.zip /tmp/awscli-install
     fi
 fi
 
 # Install zoxide
-if ! command -v zoxide &> /dev/null; then
+if ! command -v zoxide >/dev/null 2>&1; then
     echo "Installing zoxide..."
-    curl -sS https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh | bash
+    curl -sSfL https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh | sh
 fi
 
-# Docker (requires adding Docker's official repository)
-if ! command -v docker &> /dev/null; then
-    echo "Installing Docker..."
-    # Detect architecture
-    ARCH=$(dpkg --print-architecture)
-    curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
-    echo "deb [arch=$ARCH signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
-    sudo apt update
-    sudo apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+# Linux-only apt repo installs (Docker & GitHub CLI)
+if [[ "$OSTYPE" != "darwin"* ]]; then
+    if ! command -v docker >/dev/null 2>&1; then
+        echo "Installing Docker..."
+        # shellcheck source=/dev/null
+        . /etc/os-release
+        DISTRO_ID="${ID:-ubuntu}"
+        CODENAME="${VERSION_CODENAME:-$(lsb_release -cs)}"
+        ARCH="$(dpkg --print-architecture)"
+        sudo install -m 0755 -d /etc/apt/keyrings
+        curl -fsSL "https://download.docker.com/linux/${DISTRO_ID}/gpg" | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+        sudo chmod a+r /etc/apt/keyrings/docker.gpg
+        echo "deb [arch=${ARCH} signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/${DISTRO_ID} ${CODENAME} stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+        sudo apt update
+        sudo apt install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+    fi
+
+    if ! command -v gh >/dev/null 2>&1; then
+        echo "Installing GitHub CLI..."
+        sudo install -m 0755 -d /usr/share/keyrings
+        curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg
+        sudo chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg
+        echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null
+        sudo apt update
+        sudo apt install -y gh
+    fi
+else
+    if ! command -v gh >/dev/null 2>&1; then
+        brew install gh
+    fi
 fi
 
-# GitHub CLI
-if ! command -v gh &> /dev/null; then
-    echo "Installing GitHub CLI..."
-    curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg
-    sudo chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null
-    sudo apt update
-    sudo apt install -y gh
-fi
-
-# Lazygit (manual install to control version and arch)
-if ! command -v lazygit &> /dev/null; then
+# Lazygit (manual install on Linux to control version and arch)
+if ! command -v lazygit >/dev/null 2>&1; then
     echo "Installing lazygit..."
     if [[ "$OSTYPE" == "darwin"* ]]; then
         brew install lazygit
     else
-        ARCH=$(uname -m)
+        ARCH="$(uname -m)"
         if [[ "$ARCH" == "x86_64" ]]; then
             LG_ARCH="x86_64"
         elif [[ "$ARCH" == "aarch64" || "$ARCH" == "arm64" ]]; then
@@ -150,31 +141,32 @@ if ! command -v lazygit &> /dev/null; then
             LG_ARCH=""
         fi
         if [[ -n "$LG_ARCH" ]]; then
-            LAZYGIT_VERSION=$(curl -s "https://api.github.com/repos/jesseduffield/lazygit/releases/latest" | grep -Po '"tag_name": *"v\K[^"]*')
+            LAZYGIT_VERSION="$(curl -fsSL "https://api.github.com/repos/jesseduffield/lazygit/releases/latest" | grep -Po '"tag_name": *"v\K[^"]*')"
             echo "Latest lazygit version: $LAZYGIT_VERSION ($LG_ARCH)"
-            curl -Lo lazygit.tar.gz "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_Linux_${LG_ARCH}.tar.gz"
-            tar xf lazygit.tar.gz lazygit
-            sudo install lazygit -D -t /usr/local/bin/
-            rm -f lazygit.tar.gz lazygit
+            curl -fsSLo /tmp/lazygit.tar.gz "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_Linux_${LG_ARCH}.tar.gz"
+            tar xf /tmp/lazygit.tar.gz -C /tmp lazygit
+            sudo install /tmp/lazygit -D -t /usr/local/bin/
+            rm -f /tmp/lazygit.tar.gz /tmp/lazygit
         fi
     fi
 fi
 
 # Install via npm (global packages)
-if command -v npm &> /dev/null; then
+if command -v npm >/dev/null 2>&1; then
     echo "Installing npm packages..."
     npm install -g typescript pnpm opencode-ai
 fi
 
 # Install Rust and Cargo packages
-if ! command -v rustc &> /dev/null; then
+if ! command -v rustc >/dev/null 2>&1; then
     echo "Installing Rust..."
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-    source ~/.cargo/env
+    # shellcheck source=/dev/null
+    [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 fi
 
 # Install Cargo packages
-if command -v cargo &> /dev/null; then
+if command -v cargo >/dev/null 2>&1; then
     echo "Installing Cargo packages..."
     cargo install serpl
 fi
