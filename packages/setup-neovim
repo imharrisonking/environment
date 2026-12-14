@@ -5,11 +5,14 @@ set -euo pipefail
 export PATH="$HOME/.local/share/bob/nvim-bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 
 if ! command -v bob >/dev/null 2>&1; then
-    if ! command -v cargo >/dev/null 2>&1; then
-        echo "Error: Bob needs installing. Run ./packages/install to set up Rust/Cargo first." >&2
-        exit 1
-    fi
-    cargo install bob-nvim --locked
+    for dependency in curl unzip; do
+        if ! command -v "$dependency" >/dev/null 2>&1; then
+            echo "Error: $dependency is required. Install curl, unzip and ca-certificates first." >&2
+            exit 1
+        fi
+    done
+    # Use the official prebuilt installer; no Rust toolchain is needed.
+    curl -fsSL https://raw.githubusercontent.com/MordechaiHadad/bob/master/scripts/install.sh | bash
 fi
 
 # An explicit setup operation, not a network/update operation on shell startup.

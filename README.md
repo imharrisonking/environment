@@ -61,8 +61,9 @@ bash packages/setup-neovim
 exec zsh
 ```
 
-Bob is installed using Cargo if missing (run `./packages/install` first if Cargo
-is unavailable). To select an exact release, run
+Bob is installed using its official prebuilt installer if missing; Rust/Cargo
+is not required. The installer needs `curl`, `unzip`, and CA certificates.
+To select an exact release, run
 `NVIM_VERSION=0.x.y bash packages/setup-neovim`, substituting a real release.
 The shell puts `~/.local/share/bob/nvim-bin` ahead of system binaries. Check
 `command -v nvim` and `nvim --version` after opening a new shell. Existing
