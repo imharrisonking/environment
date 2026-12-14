@@ -1,0 +1,31 @@
+#!/bin/bash
+# Install the Tree-sitter CLI without npm or a Rust build.
+set -euo pipefail
+
+VERSION=0.27.3
+case "$(uname -s)-$(uname -m)" in
+    Linux-x86_64) PLATFORM=linux-x64; SHA256=7e2749220beb2aa6cfdde777b71539bd6dfbbcaf6ad5ecf5c2fe19eeeabb2c6e ;;
+    Linux-aarch64|Linux-arm64) PLATFORM=linux-arm64; SHA256=e6f441fac912f570d5acb20102207d72ed7dd45ce4f14db6396e1a72efbbb1e5 ;;
+    Darwin-arm64) PLATFORM=macos-arm64; SHA256=81bf1414c73c7256cf30bf4c82a9f962b1aee49fa610ff540c5459d02fffba28 ;;
+    Darwin-x86_64) PLATFORM=macos-x64; SHA256=453ba0fee336703215130066b346b12912b15146bedb9fe16d72dbc02b2bdc10 ;;
+    *) echo 'Unsupported platform for prebuilt Tree-sitter CLI' >&2; exit 1 ;;
+esac
+
+export PATH="$HOME/.local/bin:$PATH"
+if command -v tree-sitter >/dev/null 2>&1 &&
+    tree-sitter --version | grep -q "^tree-sitter $VERSION "; then
+    exit 0
+fi
+
+WORK_DIR="$(mktemp -d)"
+trap 'rm -rf "$WORK_DIR"' EXIT
+curl -fsSL "https://github.com/tree-sitter/tree-sitter/releases/download/v${VERSION}/tree-sitter-${PLATFORM}.gz" -o "$WORK_DIR/tree-sitter.gz"
+if command -v sha256sum >/dev/null 2>&1; then
+    printf '%s  %s\n' "$SHA256" "$WORK_DIR/tree-sitter.gz" | sha256sum -c -
+else
+    printf '%s  %s\n' "$SHA256" "$WORK_DIR/tree-sitter.gz" | shasum -a 256 -c -
+fi
+gzip -dc "$WORK_DIR/tree-sitter.gz" > "$WORK_DIR/tree-sitter"
+mkdir -p "$HOME/.local/bin"
+install -m 755 "$WORK_DIR/tree-sitter" "$HOME/.local/bin/tree-sitter"
+tree-sitter --version

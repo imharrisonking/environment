@@ -69,7 +69,37 @@ The shell puts `~/.local/share/bob/nvim-bin` ahead of system binaries. Check
 `command -v nvim` and `nvim --version` after opening a new shell. Existing
 system-managed Neovim installations are not automatically removed.
 
-This verifies the Neovim executable and required API, not a full plugin startup.
+`packages/setup-neovim` also installs a checksum-verified, pinned Tree-sitter CLI
+using `packages/setup-neovim-tools`. The Treesitter configuration uses the rewritten
+`main` API (Neovim 0.12+), installs missing parsers asynchronously with two compile
+jobs, and enables highlighting and indentation once parsers are available.
+
+Image previews use ImageMagick's `magick_cli` processor, not LuaRocks. ImageMagick
+is included in both package lists; Lazy's rock support is disabled because the
+configured plugins no longer require it. On an existing Ubuntu machine, run:
+
+```bash
+sudo apt update
+sudo apt install -y build-essential imagemagick curl ca-certificates unzip git tar
+bash packages/setup-neovim-tools
+```
+
+After pulling these configuration changes, open Neovim and run
+`:Lazy update nvim-treesitter nvim-treesitter-textobjects image.nvim`, then reopen
+Neovim and let parser installation finish. Existing failed rock caches are not
+deleted, but are no longer used by this setup.
+
+### Testing Neovim plugins
+
+```bash
+bash tests/neovim-container.sh
+```
+
+This uses a disposable Ubuntu 24.04 container and non-root user, installs Bob and
+the Tree-sitter CLI, and fetches fresh plugin checkouts. It checks all configured
+parser installs, Lua highlighting/indentation, textobject movement and mappings,
+and image.nvim setup without hererocks. It needs Docker and internet access.
+It does not load the entire editor configuration or verify terminal image rendering.
 
 ## Machine-Specific Overrides & Secrets
 
