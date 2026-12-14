@@ -34,7 +34,7 @@ The harness consists of three specialized agents that work together in a loop to
 - `specs/state/progress.md` (progress tracking)
 - `specs/prd.json` (task status)
 
-**See:** [Ralph README](/home/hking/environment/home/.config/opencode/ralph/README.md) for detailed documentation on the autonomous agent loop.
+**See:** [Ralph README](ralph/README.md) for detailed documentation on the autonomous agent loop.
 
 ---
 

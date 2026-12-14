@@ -1,4 +1,4 @@
-source ~/environment/custom/environment
+source "$HOME/dev/environment/custom/environment"
 
 . "$HOME/.cargo/env"
 # bob-nvim global PATH (added)

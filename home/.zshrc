@@ -66,7 +66,7 @@ command -v fzf >/dev/null 2>&1 && plugins+=(fzf)
 # fi
 
 # Custom configurations
-for f in ~/environment/custom/*; do source $f; done
+for f in "$HOME"/dev/environment/custom/*; do source "$f"; done
 
 # Shell autoloads and completions (Oh-My-Zsh already runs compinit)
 autoload -U promptinit
