@@ -8,8 +8,18 @@ if ! command -v stow >/dev/null 2>&1; then
     exit 1
 fi
 
+# Back up default skeleton files (e.g. Ubuntu's ~/.profile) that would conflict with stow
+for file in .profile .zshrc; do
+    target="$HOME/$file"
+    if [ -f "$target" ] && [ ! -L "$target" ]; then
+        backup="${target}.bak.$(date +%Y%m%d%H%M%S)"
+        echo "Backing up existing $target -> $backup"
+        mv "$target" "$backup"
+    fi
+done
+
 echo "Setting up dotfiles..."
-stow -R -v -t ~ -d "$SCRIPT_DIR/home" .
+stow -R -v --ignore='\.DS_Store' -t ~ -d "$SCRIPT_DIR/home" .
 
 echo "Environment setup complete!"
 echo "You may need to restart your shell or run: source ~/.zshrc"

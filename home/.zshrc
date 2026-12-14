@@ -49,10 +49,11 @@ DISABLE_AUTO_TITLE="true"
 # ZSH_CUSTOM=/path/to/new-custom-folder
 
 # Plugins
-plugins=(git fzf npm vi-mode)
+plugins=(git npm vi-mode)
+command -v fzf >/dev/null 2>&1 && plugins+=(fzf)
 
 # Load Oh-My-Zsh
-source $ZSH/oh-my-zsh.sh
+[ -f "$ZSH/oh-my-zsh.sh" ] && source "$ZSH/oh-my-zsh.sh"
 
 # You may need to manually set your language environment
 # export LANG=en_US.UTF-8
