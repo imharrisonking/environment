@@ -165,10 +165,21 @@ if [[ "$OSTYPE" != "darwin"* ]] && ! command -v rex >/dev/null 2>&1; then
     rex server install || echo "Note: run 'rex server install' from a normal SSH login session to enable boot/linger."
 fi
 
+# OpenCode CLI (Linux; macOS installs the Homebrew formula from group/base-mac)
+if [[ "$OSTYPE" != "darwin"* ]] && ! command -v opencode >/dev/null 2>&1; then
+    echo "Installing OpenCode..."
+    curl -fsSL https://opencode.ai/v2/install | bash
+fi
+
 # Install via npm (global packages)
 if command -v npm >/dev/null 2>&1; then
     echo "Installing npm packages..."
-    npm install -g typescript pnpm opencode-ai
+    if [[ "$OSTYPE" != "darwin"* ]]; then
+        # Keep global npm CLI installs user-local rather than requiring root.
+        npm config set prefix "$HOME/.local"
+        export PATH="$HOME/.local/bin:$PATH"
+    fi
+    npm install -g typescript pnpm
 fi
 
 # Install Rust and Cargo packages
