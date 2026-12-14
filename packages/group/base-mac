@@ -36,6 +36,7 @@ pv
 speedtest-cli
 yt-dlp
 ffmpeg
+imagemagick
 stow
 python3
 uv

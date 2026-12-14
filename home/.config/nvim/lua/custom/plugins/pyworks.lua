@@ -52,10 +52,11 @@ return {
   -- Image display
   {
     "3rd/image.nvim",
-    rocks = { "magick" },
+    build = false, -- Use the CLI processor, not a LuaRocks build.
     config = function()
       require("image").setup({
         backend = "kitty",
+        processor = "magick_cli",
         integrations = {
           markdown = {
             enabled = true,

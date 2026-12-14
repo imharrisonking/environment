@@ -225,6 +225,8 @@ require('lazy').setup({
   -- Keep plugin definitions modular in lua/custom/plugins/*.lua
   { import = 'custom.plugins' },
 }, {
+  -- Images use ImageMagick's CLI; no configured plugins need Lua rocks.
+  rocks = { enabled = false },
   ui = {
     -- If you are using a Nerd Font: set icons to an empty table which will use the
     -- default lazy.nvim defined Nerd Font icons, otherwise define a unicode icons table

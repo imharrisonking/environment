@@ -1,71 +1,52 @@
 return {
-  "nvim-treesitter/nvim-treesitter",
+  'nvim-treesitter/nvim-treesitter',
+  branch = 'main',
+  lazy = false,
+  build = ':TSUpdate',
   opts = {
+    -- Consumed below: the rewritten plugin no longer has ensure_installed.
     ensure_installed = {
-      "vim", "lua", "vimdoc",
-      "html", "css", "typescript", "javascript", "tsx", "python", "json", "yaml", "markdown", "markdown_inline",
-      "bash", "c", "cpp", "diff", "luadoc", "query"
+      'vim', 'lua', 'vimdoc',
+      'html', 'css', 'typescript', 'javascript', 'tsx', 'python', 'json', 'yaml',
+      'markdown', 'markdown_inline', 'bash', 'c', 'cpp', 'diff', 'luadoc', 'query',
     },
-    highlight = {
-      enable = true,
-      additional_vim_regex_highlighting = { "ruby" },
-    },
-    indent = { enable = true, disable = { "ruby" } },
   },
   config = function(_, opts)
-    require('nvim-treesitter.configs').setup(opts)
+    local treesitter = require('nvim-treesitter')
+    treesitter.setup({})
 
-    -- Workaround for Neovim 0.12 markdown injection instability where
-    -- get_node_text() can receive a nil node during injections parsing
-    -- (shows up as: attempt to call method 'range' (a nil value)).
-    --
-    -- Keep injections enabled (so fenced code blocks can be highlighted),
-    -- but guard get_node_text against invalid nodes on 0.12.x.
-    local v = vim.version()
-    if v.major == 0 and v.minor == 12 then
-      local ts = vim.treesitter
-      if ts and not ts._safe_get_node_text_wrapped and type(ts.get_node_text) == 'function' then
-        local orig_get_node_text = ts.get_node_text
-        ts.get_node_text = function(node, source, opts)
-          -- Some 0.12 paths hand quantified captures as a node list (table)
-          -- into get_node_text(), but core expects a TSNode. Normalize by
-          -- taking the first element when this happens.
-          if type(node) == 'table' and type(node.range) ~= 'function' then
-            node = node[1]
-          end
-
-          local ok, result = pcall(orig_get_node_text, node, source, opts)
-          if ok then
-            return result
-          end
-          if type(result) == 'string' and result:find("attempt to call method 'range'", 1, true) then
-            return ''
-          end
-          error(result)
-        end
-        ts._safe_get_node_text_wrapped = true
+    local function attach(buf)
+      if not vim.api.nvim_buf_is_loaded(buf) or vim.bo[buf].buftype ~= '' then return end
+      local ft = vim.bo[buf].filetype
+      if ft == 'ruby' then vim.bo[buf].syntax = 'ruby' end
+      local lang = vim.treesitter.language.get_lang(ft)
+      if not lang then return end
+      -- A parser may still be downloading, or this filetype may be unsupported.
+      local ok = pcall(vim.treesitter.get_parser, buf, lang)
+      if not ok then return end
+      vim.treesitter.start(buf, lang)
+      if ft ~= 'ruby' then
+        vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
       end
     end
 
-    -- Some sessions can fall back to legacy python syntax groups
-    -- (`pythonString`) until highlight is explicitly enabled for the buffer.
-    -- Force-enable Treesitter highlight for Python buffers so docstring
-    -- captures like `@string.documentation` are always available.
     vim.api.nvim_create_autocmd('FileType', {
-      pattern = 'python',
-      group = vim.api.nvim_create_augroup('ForcePythonTreesitterHighlight', { clear = true }),
+      group = vim.api.nvim_create_augroup('EnvironmentTreesitter', { clear = true }),
+      -- Apply after built-in ftplugins/indent files have set buffer options.
       callback = function(args)
-        pcall(vim.treesitter.start, args.buf, 'python')
+        vim.schedule(function() attach(args.buf) end)
       end,
     })
 
-    -- Ensure markdown buffers always get treesitter highlighting/injections.
-    vim.api.nvim_create_autocmd('FileType', {
-      pattern = 'markdown',
-      group = vim.api.nvim_create_augroup('ForceMarkdownTreesitterHighlight', { clear = true }),
-      callback = function(args)
-        pcall(vim.treesitter.start, args.buf, 'markdown')
-      end,
-    })
+    -- Limit compilation concurrency on small VPSes; attach already-open buffers
+    -- after the first asynchronous install finishes (no restart required).
+    treesitter.install(opts.ensure_installed, { max_jobs = 2 }):await(function(err, success)
+      vim.schedule(function()
+        if err or success == false then
+          vim.notify('Treesitter parser installation failed; check :messages and :checkhealth nvim-treesitter', vim.log.levels.WARN)
+        end
+        for _, buf in ipairs(vim.api.nvim_list_bufs()) do attach(buf) end
+      end)
+    end)
   end,
 }
