@@ -4,6 +4,7 @@
     "dark_bg": "#101010",
     "dark_panel": "#1a1a1a",
     "dark_element": "#272727",
+    "dark_selected_bg": "#3a3a3a",
     "dark_border_subtle": "#1e1e1e",
     "dark_border": "#272727",
     "dark_border_active": "#474747",
@@ -21,6 +22,7 @@
     "light_bg": "#faf9f5",
     "light_panel": "#f2f1ec",
     "light_element": "#ebebeb",
+    "light_selected_bg": "#dcdbd5",
     "light_border_subtle": "#e6e5e0",
     "light_border": "#d6d5d0",
     "light_border_active": "#969ba5",
@@ -38,8 +40,8 @@
   },
   "theme": {
     "primary": {
-      "dark": "dark_emphasis",
-      "light": "light_emphasis"
+      "dark": "dark_selected_bg",
+      "light": "light_selected_bg"
     },
     "secondary": {
       "dark": "dark_muted",
@@ -73,6 +75,10 @@
       "dark": "dark_muted",
       "light": "light_muted"
     },
+    "selectedListItemText": {
+      "dark": "dark_emphasis",
+      "light": "light_emphasis"
+    },
     "background": {
       "dark": "dark_bg",
       "light": "light_bg"
@@ -84,6 +90,10 @@
     "backgroundElement": {
       "dark": "dark_element",
       "light": "light_element"
+    },
+    "backgroundMenu": {
+      "dark": "dark_panel",
+      "light": "light_panel"
     },
     "border": {
       "dark": "dark_border",
