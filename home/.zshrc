@@ -66,7 +66,9 @@ command -v fzf >/dev/null 2>&1 && plugins+=(fzf)
 # fi
 
 # Custom configurations
-for f in "$HOME"/dev/environment/custom/*; do source "$f"; done
+# Resolve this file's symlink rather than assuming a clone location.
+ENVIRONMENT_DIR="${${(%):-%x}:A:h:h}"
+for f in "$ENVIRONMENT_DIR"/custom/*(N.); do source "$f"; done
 
 # Shell autoloads and completions (Oh-My-Zsh already runs compinit)
 autoload -U promptinit

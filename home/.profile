@@ -1,4 +1,17 @@
-source "$HOME/dev/environment/custom/environment"
+# Resolve ~/.profile back to the repo, including relative symlink targets.
+_environment_profile="$HOME/.profile"
+while [ -L "$_environment_profile" ]; do
+    _environment_target=$(readlink "$_environment_profile")
+    case "$_environment_target" in
+        /*) _environment_profile="$_environment_target" ;;
+        *) _environment_profile="$(dirname "$_environment_profile")/$_environment_target" ;;
+    esac
+done
+ENVIRONMENT_DIR="$(cd "$(dirname "$_environment_profile")/.." && pwd)"
+if [ -f "$ENVIRONMENT_DIR/custom/environment" ]; then
+    . "$ENVIRONMENT_DIR/custom/environment"
+fi
+unset _environment_profile _environment_target
 
 . "$HOME/.cargo/env"
 # bob-nvim global PATH (added)
