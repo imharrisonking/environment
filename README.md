@@ -74,9 +74,10 @@ using `packages/setup-neovim-tools`. The Treesitter configuration uses the rewri
 `main` API (Neovim 0.12+), installs missing parsers asynchronously with two compile
 jobs, and enables highlighting and indentation once parsers are available.
 
-Image previews use ImageMagick's `magick_cli` processor, not LuaRocks. ImageMagick
-is included in both package lists; Lazy's rock support is disabled because the
-configured plugins no longer require it. On an existing Ubuntu machine, run:
+Notebook integration (Molten, Jupytext conversion, and image.nvim) has been removed.
+Snacks image support remains enabled. ImageMagick is included in both package
+lists for image tooling and Markdown math; Lazy's rock support is disabled because
+the configured plugins no longer require it. On an existing Ubuntu machine, run:
 
 ```bash
 sudo apt update
@@ -85,9 +86,10 @@ bash packages/setup-neovim-tools
 ```
 
 After pulling these configuration changes, open Neovim and run
-`:Lazy update nvim-treesitter nvim-treesitter-textobjects image.nvim`, then reopen
+`:Lazy update nvim-treesitter nvim-treesitter-textobjects`, then reopen
 Neovim and let parser installation finish. Existing failed rock caches are not
-deleted, but are no longer used by this setup.
+deleted, but are no longer used by this setup. Use `:Lazy clean` to remove plugins
+no longer in your configuration (review the list before confirming).
 
 ### Testing Neovim plugins
 
@@ -98,7 +100,7 @@ bash tests/neovim-container.sh
 This uses a disposable Ubuntu 24.04 container and non-root user, installs Bob and
 the Tree-sitter CLI, and fetches fresh plugin checkouts. It checks all configured
 parser installs, Lua highlighting/indentation, textobject movement and mappings,
-and image.nvim setup without hererocks. It needs Docker and internet access.
+and the absence of the removed notebook integration/hererocks. It needs Docker and internet access.
 It does not load the entire editor configuration or verify terminal image rendering.
 
 ## Machine-Specific Overrides & Secrets

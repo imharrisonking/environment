@@ -225,7 +225,7 @@ require('lazy').setup({
   -- Keep plugin definitions modular in lua/custom/plugins/*.lua
   { import = 'custom.plugins' },
 }, {
-  -- Images use ImageMagick's CLI; no configured plugins need Lua rocks.
+  -- No configured plugins require Lua rocks.
   rocks = { enabled = false },
   ui = {
     -- If you are using a Nerd Font: set icons to an empty table which will use the
