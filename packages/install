@@ -50,6 +50,22 @@ fi
 # Install base packages
 install_from_file "$SCRIPT_DIR/group/base$PACKAGE_SUFFIX"
 
+# uv provides uvx, which is used by the AWS MCP server configuration.
+# Keep it in ~/.local/bin so MCP configs can use a stable, user-local path.
+mkdir -p "$HOME/.local/bin"
+if [ ! -x "$HOME/.local/bin/uvx" ]; then
+    echo "Installing uv (provides uvx)..."
+    if ! command -v pipx >/dev/null 2>&1; then
+        echo "Error: pipx is required to install uv." >&2
+        exit 1
+    fi
+    pipx install uv
+fi
+if [ ! -x "$HOME/.local/bin/uvx" ]; then
+    echo "Error: uvx was not installed at $HOME/.local/bin/uvx." >&2
+    exit 1
+fi
+
 # Install macOS GUI applications if on macOS
 if [[ "$OSTYPE" == "darwin"* ]]; then
     install_from_file "$SCRIPT_DIR/group/mac"
@@ -180,6 +196,8 @@ if command -v npm >/dev/null 2>&1; then
         export PATH="$HOME/.local/bin:$PATH"
     fi
     npm install -g typescript pnpm
+    # Keep agent-browser at a predictable path for the OpenCode MCP config.
+    npm install -g --prefix "$HOME/.local" agent-browser
 fi
 
 # Install Rust and Cargo packages
