@@ -203,13 +203,10 @@ for key, direction in pairs(pane_directions) do
   rex.bind(prefix .. "ctrl+shift+" .. key, "pane.resize", { direction = direction, amount = 10 })
 
   -- Let Vim handle its own splits; forward the key if process info is unavailable.
-  -- Skip ctrl+l so it passes through to the shell to clear the visible screen (prefix + l still focuses right).
-  if key ~= "l" then
-    rex.bind("ctrl+" .. key, function(ctx)
-      local foreground = foreground_process(ctx)
-      if not foreground or vim_commands[foreground.name] then return false end
-      local focused = rex.session.focus_direction{ direction = direction, wrap = true }
-      return focused ~= nil
-    end)
-  end
+  rex.bind("ctrl+" .. key, function(ctx)
+    local foreground = foreground_process(ctx)
+    if not foreground or vim_commands[foreground.name] then return false end
+    local focused = rex.session.focus_direction{ direction = direction, wrap = true }
+    return focused ~= nil
+  end)
 end
