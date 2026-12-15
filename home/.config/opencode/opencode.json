@@ -31,12 +31,13 @@
             "aws-mcp": {
                 "type": "local",
                 "command": [
-                    "uvx",
-                    "mcp-proxy-for-aws@latest",
+                    "{env:HOME}/.local/bin/uvx",
+                    "mcp-proxy-for-aws-cli@latest",
                     "https://aws-mcp.us-east-1.api.aws/mcp",
                     "--metadata",
                     "INSTALL_SOURCE=aws-cli"
                 ],
+                "protocol": "2026-07-28",
                 "environment": {
                     "AWS_MCP_PROXY_PROFILES": "personal"
                 }

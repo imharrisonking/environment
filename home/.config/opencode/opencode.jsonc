@@ -30,12 +30,8 @@
             },
             "browse": {
                 "type": "local",
-                "command": ["/Users/harrisonking/.local/bin/browse", "mcp"],
-                "cwd": "/Users/harrisonking",
+                "command": ["{env:HOME}/.local/bin/agent-browser", "mcp"],
                 "pool": true,
-                "environment": {
-                    "OPENCODE_BROWSER_RUNTIME": "auto-update",
-                },
             },
         },
     },
