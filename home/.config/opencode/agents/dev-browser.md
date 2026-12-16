@@ -1,6 +1,6 @@
 ---
-description: Inspect and test frontend/UI and websites interactively. Use for non-webfetch UI checks, localhost port inspection, browser console logs, and whenever browser automation is mentioned. Uses agent-browser CLI.
-model: github-copilot/gpt-6-luna
+description: Headless/VPS-local browser inspection and testing via agent-browser CLI. Use for localhost port inspection, console logs, or automated browser tasks when OpenCode's desktop browser isn't available.
+model: google-ai-plan/gemini-4-hydrogen
 mode: subagent
 hidden: false
 permissions:

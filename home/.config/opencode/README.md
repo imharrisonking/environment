@@ -36,12 +36,8 @@ See `AGENTS.md` for complete agent documentation.
 
 Custom skills included in this configuration:
 
-- **agent-browser** - Browser automation via CLI
-- **context7** - API and library documentation search
-- **grep-app** - Real-world code examples from GitHub
-- **websearch** - Real-time web search using Exa AI
-- **architect** skills (generate-overview, generate-architecture, generate-status, generate-master-plan, generate-spec)
-- and more under `skills/`
+- **agent-browser** - Browser automation via `agent-browser` CLI
+- **frontend-design** - Guidance for distinctive, production-grade UI design
 
 Reference documents live in `skills/reference/` (they are not advertised as model-invocable skills).
 
@@ -59,7 +55,7 @@ Tools are registered through the V2 plugin API (`@opencode/plugin`, `Plugin.defi
 Custom slash commands (in `commands/`):
 
 - `/rams` - Accessibility and visual design review
-- and more: `/commit`, `/complete-issue`, `/create-issue`, `/new-project`
+- and more: `/commit`, `/complete-issue`, `/create-issue`
 
 ## Rules
 

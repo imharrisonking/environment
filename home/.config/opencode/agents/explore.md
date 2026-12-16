@@ -1,7 +1,7 @@
 ---
 description: Fast codebase exploration and structural mapping
 mode: subagent
-model: github-copilot/gpt-6-luna
+model: google-ai-plan/gemini-4-hydrogen
 ---
 
 # Explore Agent

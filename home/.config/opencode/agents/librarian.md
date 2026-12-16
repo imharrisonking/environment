@@ -1,7 +1,7 @@
 ---
 description: Documentation specialist for requirement management and knowledge retrieval
 mode: subagent
-model: github-copilot/gpt-6-luna
+model: google-ai-plan/gemini-4-hydrogen
 ---
 
 # Librarian Agent
