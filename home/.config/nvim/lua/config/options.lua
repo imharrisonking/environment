@@ -3,6 +3,31 @@ vim.g.loaded_netrwPlugin = 1 --  disable netrw
 
 vim.opt.incsearch = true -- make search act like search in modern browsers
 vim.opt.backup = false -- creates a backup file
+
+-- Use OSC 52 on headless Linux (e.g. remote Rex/SSH without X11/Wayland/tmux),
+-- since Neovim skips auto-enabling it when 'clipboard' is set.
+-- Requires Rex Settings -> Terminal -> Permissions -> Clipboard read access = Allow for `p`.
+local has_local_clipboard = vim.fn.has('mac') == 1
+    or vim.fn.has('win32') == 1
+    or vim.fn.has('wsl') == 1
+    or (vim.env.WAYLAND_DISPLAY or '') ~= ''
+    or (vim.env.DISPLAY or '') ~= ''
+    or (vim.env.TMUX or '') ~= ''
+
+if not has_local_clipboard and not vim.g.clipboard then
+    local ok, osc52 = pcall(require, 'vim.ui.clipboard.osc52')
+    if ok then
+        local copy = osc52.copy('+')
+        local paste = osc52.paste('+')
+
+        vim.g.clipboard = {
+            name = 'OSC 52',
+            copy = { ['+'] = copy, ['*'] = copy },
+            paste = { ['+'] = paste, ['*'] = paste },
+        }
+    end
+end
+
 vim.opt.clipboard = 'unnamedplus' -- allows neovim to access the system clipboard
 vim.opt.cmdheight = 1 -- more space in the neovim command line for displaying messages
 vim.opt.completeopt = { 'menu', 'menuone', 'noselect' } -- mostly just for cmp
