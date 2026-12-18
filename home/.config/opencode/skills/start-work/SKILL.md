@@ -44,8 +44,11 @@ Do **not** jump straight into writing code.
      - Summary of changes
      - Decisions made (including resolved open questions)
      - Verification / test results
-4. **Stop for review**:
-   - Share the PR link and ask Harrison to review.
+4. **Verify PR checks / preview builds before handoff**:
+   - After opening (or pushing to) the PR, watch and verify all CI and preview build checks (`gh pr checks <pr-number> --watch` or polling `gh pr checks`) until they finish.
+   - If any check or preview build fails (e.g. Cloudflare Workers Builds, GitHub Actions), inspect the failure logs, fix the issue, push, and re-verify until checks are green **before** handing off to Harrison.
+5. **Stop for review**:
+   - Only once all checks/preview builds pass, share the PR link (and preview URL if available) and ask Harrison to review.
    - **Do not merge or clean up** until Harrison merges the PR or explicitly asks to clean up.
 
 ## Phase 4: Post-Merge Cleanup & Sync Other Worktrees
