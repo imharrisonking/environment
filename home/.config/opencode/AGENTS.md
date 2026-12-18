@@ -63,6 +63,14 @@ Child sessions created by Boomerang are navigable:
 - `ctrl+right` → Navigate to child session
 - `ctrl+left` → Navigate back to parent session
 
+## Design & UI Token Conventions
+
+For all frontend UI, React component, design-system, and Paper MCP work across Harrison's repos (even when not invoking a design skill), follow the full spec in `~/dev/harrison-os/brain/design.md`:
+
+- **Token contract (shadcn/ui + Tailwind CSS v4 + Paper MCP):** Use shadcn/ui's semantic `name` / `name-foreground` CSS variables in `:root` and `.dark` (`--background`, `--foreground`, `--card`, `--popover`, `--primary`, `--secondary`, `--muted`, `--accent`, `--destructive`, `--border`, `--input`, `--ring`, `--sidebar*`, `--radius`), bridged via `@theme inline` (`--color-*`, `--radius-*`). Keep shadcn's distinction: `--primary` is the brand/active colour; `--accent` is the subtle hover/highlight surface.
+- **Role-based font tokens:** Use 4 semantic role fonts (`--font-display`, `--font-body`, `--font-ui`, `--font-code` → `font-display`, `font-body`, `font-ui`, `font-code`) rather than coupling reusable components to `--taste-mono` or `--taste-serif`.
+- **Components & sync:** Build production React components on **shadcn/ui** primitives + Tailwind v4 semantic utilities inside the project repo (source of truth), sync matching `--color-*`/`--font-*`/`--radius-*` tokens and `set_component_link` references with Paper MCP, and always design for mobile (`390px`, `≥ 44px` touch targets), `:focus-visible`, and `prefers-reduced-motion`.
+
 <!-- BEGIN AWS Agent Toolkit rules -->
 # AWS Guidance
 

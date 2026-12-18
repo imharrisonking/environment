@@ -42,6 +42,11 @@
           "AWS_MCP_PROXY_PROFILES": "personal",
         },
       },
+      "paper": {
+        "type": "remote",
+        "url": "https://mcp.paper.design",
+        "disabled": false,
+      },
     },
   },
 }
