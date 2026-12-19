@@ -1,15 +1,15 @@
 ---
 name: extract-component
-description: Spin out a specific UI component from a taste canvas (e.g. under docs/unlisted/<slug>/ or taste/<slug>/) into a reusable React + TypeScript + Tailwind CSS v4 component with a standalone preview and spec, and register it by simple name for reuse across other designs.
+description: Spin out a specific UI component from a design canvas (e.g. under docs/unlisted/<slug>/ or taste/<slug>/) into a reusable React + TypeScript + Tailwind CSS v4 component with a standalone preview and spec, and register it by simple name for reuse across other designs.
 ---
 
 # Extract Component
 
-Promote a single standout component from an extracted or refined taste canvas into a clean, reusable **React + TypeScript + Tailwind CSS v4** component inside that design's folder, so Harrison can later reference it by a simple descriptive name when building or refining any other site or app.
+Promote a single standout component from an extracted or refined design canvas into a clean, reusable **React + TypeScript + Tailwind CSS v4** component inside that design's folder, so Harrison can later reference it by a simple descriptive name when building or refining any other site or app.
 
 ## When to use
 
-Use **on demand** when Harrison asks to spin out, extract, or save a specific component from a taste canvas (e.g. *"spin out the vernier scrollbar from making-software"*, *"extract the top toolbar as a React component"*). Never auto-extract every card from a canvas.
+Use **on demand** when Harrison asks to spin out, extract, or save a specific component from a design canvas (e.g. *"spin out the vernier scrollbar from making-software"*, *"extract the top toolbar as a React component"*). Never auto-extract every card from a canvas.
 
 ## Output layout
 

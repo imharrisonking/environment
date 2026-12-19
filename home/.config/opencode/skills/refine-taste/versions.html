@@ -13,7 +13,7 @@
 </style>
 </head>
 <body>
-<iframe id="view" title="Taste canvas"></iframe>
+<iframe id="view" title="Design canvas"></iframe>
 <script>
   // One entry per version, oldest first. v1 is the extracted canvas and never changes. Append only.
   const versions = [
@@ -34,7 +34,7 @@
   const show = (n) => {
     pending?.remove()
     const next = document.createElement('iframe')
-    next.title = 'Taste canvas'
+    next.title = 'Design canvas'
     next.src = src(n)
     pending = next
     let timer = 0

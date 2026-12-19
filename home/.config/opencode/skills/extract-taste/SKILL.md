@@ -69,12 +69,14 @@ Avoid:  saturated accents outside status, drop shadows on dark, weights above 50
   ("text column ≈ 40% of the width", "image bleeds off the right edge"), never coordinates or
   "x = 752": a rule has to fit a page the source never had.
 
-## 3. Pick 6–14 pieces: elements, not sections
+## 3. Pick 6–14 pieces (up to 30 for multi-page sites): elements, not sections
 
-Each piece is one element at its real size, small enough to read when the canvas fits: 200–720
-wide. Named by kind then content (`Button · primary, hover and press`). No piece repeats another:
-each drawn object (a device, a product) and each headline appears once on the whole canvas, so
-every piece adds something; the type scale uses its own copy.
+Aim for 6–14 pieces for a single page or image; expand up to 30 when capturing a multi-page site or
+appending additional references via `refine-taste`. Each piece is one element at its real size,
+small enough to read when the canvas fits: 200–720 wide. Named by kind then content (`Button ·
+primary, hover and press`). No piece repeats another: each drawn object (a device, a product) and
+each headline appears once on the whole canvas, so every piece adds something; the type scale uses
+its own copy.
 
 **Always these three reference cards first**, made to be looked at, not read like a table:
 

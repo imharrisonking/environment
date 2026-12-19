@@ -1,4 +1,4 @@
-// Measures a source so the taste canvas is built from numbers, not guesses. Node 18+, and Chrome, Chromium, Edge or Brave.
+// Measures a source so the design canvas is built from numbers, not guesses. Node 18+, and Chrome, Chromium, Edge or Brave.
 //
 //   node measure.mjs site  <url> <dir>                 screenshots, hover states and a style digest
 //   node measure.mjs image <file> <dir>                palette with shares, and grid.png to read sizes off
@@ -751,7 +751,7 @@ const CHECK = `(async () => {
   const wide = tpls.filter((t) => +t.dataset.w > 720)
   const bad = wide.filter((t) => !kind(t) || (kind(t) === 'signature' && +t.dataset.w > 960))
   if (bad.length || wide.filter((t) => kind(t) === 'layout').length > 1 || wide.filter((t) => kind(t) === 'signature').length > 1) problems.push('Pieces are elements, not sections: only one Layout piece and one Signature piece (≤ 960) may be wider than 720 (' + wide.map((t) => t.id + ' ' + t.dataset.w).join(', ') + ').')
-  if (tpls.length < 6 || tpls.length > 14) problems.push(tpls.length + ' items; make 6–14.')
+  if (tpls.length < 6 || tpls.length > 30) problems.push(tpls.length + ' items; make 6–30.')
   const seen = new Set(), names = new Set()
   for (const t of tpls) {
     if (seen.has(t.id)) problems.push('Duplicate id: ' + t.id); seen.add(t.id)

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Refinement sessions for taste canvases. No dependencies.
+// Refinement sessions for design canvases. No dependencies.
 //   node session.mjs serve <taste-dir>   print the URL of this taste dir's server, starting one if needed
 //   node session.mjs wait <taste-dir>[/<slug>]   block until feedback is sent, print it, exit
 //   node session.mjs reply <taste-dir>/<slug> <text>   answer on the page (a question, not a version)
