@@ -37,17 +37,19 @@ Do **not** jump straight into writing code.
    - Use Conventional Commits (`feat:`, `fix:`, `chore:`, `test:`, `docs:`).
 2. **Verify thoroughly**:
    - Run relevant unit/integration tests, TypeScript type checks (`tsc --noEmit`), and production build checks.
-   - Fix all issues before opening the PR.
-3. **Push & open a Pull Request**:
+   - Fix all issues before proceeding.
+3. **Update documentation (`update-docs` skill)**:
+   - Before opening the PR, load and run the `update-docs` skill (`~/.config/opencode/skills/update-docs/SKILL.md`) to review and update `README.md` (any relevant READMEs) and the repo's `docs/` folder so docs stay in sync with the changes.
+4. **Push & open a Pull Request**:
    - Push the branch: `git push -u origin <branch>`.
    - Create the PR with `gh pr create`, referencing the issue (`Closes #<N>`), and include:
      - Summary of changes
      - Decisions made (including resolved open questions)
      - Verification / test results
-4. **Verify PR checks / preview builds before handoff**:
+5. **Verify PR checks / preview builds before handoff**:
    - After opening (or pushing to) the PR, watch and verify all CI and preview build checks (`gh pr checks <pr-number> --watch` or polling `gh pr checks`) until they finish.
    - If any check or preview build fails (e.g. Cloudflare Workers Builds, GitHub Actions), inspect the failure logs, fix the issue, push, and re-verify until checks are green **before** handing off to Harrison.
-5. **Stop for review**:
+6. **Stop for review**:
    - Only once all checks/preview builds pass, share the PR link (and preview URL if available) and ask Harrison to review.
    - **Do not merge or clean up** until Harrison merges the PR or explicitly asks to clean up.
 
