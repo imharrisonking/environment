@@ -13,13 +13,15 @@ Every run uses the exact same 8-section blueprint and layout cadence so design s
 
 ```text
 <design-folder>/
-├── index.html / v1.html / v2.html …     # Untouched taste canvas (never overwritten)
+├── index.html / v1.html / v2.html …     # Untouched design canvas (never overwritten)
 ├── components/                           # Optional spun-out React components
 └── design-system/
-    └── index.html                        # Complete, self-contained single-page design system
+    ├── index.html                        # Complete, self-contained single-page design system
+    ├── landing-example.html              # Full-bleed standalone landing page preview (embedded in Section 08)
+    └── dashboard-example.html            # Full-bleed standalone web-app/dashboard preview (embedded in Section 08)
 ```
 
-Putting the design system in `<design-folder>/design-system/index.html` keeps the taste canvas untouched and makes it immediately viewable at `<server-url>/<slug>/design-system/` (e.g. `https://photon.bitterling-ph.ts.net:4848/<slug>/design-system/`).
+Putting the design system in `<design-folder>/design-system/index.html` keeps the design canvas untouched and makes it immediately viewable at `<server-url>/<slug>/design-system/` (e.g. `http://localhost:4848/<slug>/design-system/` and `https://photon.bitterling-ph.ts.net:4848/<slug>/design-system/`). Always label back-links to the canvas as **Design canvas** (never "Taste canvas").
 
 ## 1. Gather inputs (including mobile check)
 
@@ -34,7 +36,7 @@ Putting the design system in `<design-folder>/design-system/index.html` keeps th
 
 ## 2. Repeatable 8-section single-page blueprint
 
-Build `<design-folder>/design-system/index.html` as one clean, self-contained, scrollable HTML page styled **in the target taste's own design language** (using its `:root` values, fonts, grounds, hairlines, and radii), with a minimal sticky top section jump bar (`01`–`08`) and a clean `@media print` / narrow-screen responsive layout.
+Build `<design-folder>/design-system/index.html` as one clean, self-contained, scrollable HTML page styled **in the target taste's own design language** (using its `:root` values, fonts, grounds, hairlines, and radii). Build the sticky top section jump bar (`01`–`08`) using **the settled top-navigation pattern from the latest taste revision** (e.g. an expanding/collapsing scroll-progress pill if the taste uses one), plus a clean `@media print` / narrow-screen responsive layout.
 
 Always follow Harrison's canonical token contract in `~/dev/harrison-os/brain/design.md` (shadcn/ui `:root` / `.dark` semantic pairs + Tailwind CSS v4 `@theme inline` + 4 semantic role fonts `--font-display`, `--font-body`, `--font-ui`, `--font-code` + 1-for-1 Paper MCP `--color-*` / `--font-*` / `--radius-*` naming).
 
@@ -79,19 +81,20 @@ Dedicated mobile section with **actual `390px`-wide framed device previews** sid
 - **Mobile Cards & Data:** responsive reflow of tables (horizontal scroll or stacked key-value cards) and stacked metric/content cards.
 - Concise summary strip of mobile breakpoint rules (`< 640px` / `< 768px` / `< 1024px`).
 
-### `08 · Composed Example Views (Desktop + Mobile)`
-Two complete, realistic mini-views built strictly from Sections 01–07 using **100% original invented product copy and SVG diagrams** (never the source's logos, photos, or text), each with a working **Desktop / Mobile (`390px`)** toggle (or side-by-side desktop + `390px` phone frame):
-1. **Example A · Landing Page:** top nav, hero (headline, subtitle, primary/secondary CTA, signature drawn illustration/visual), 3-column feature or principle grid, pricing/CTA band, and minimal footer.
-2. **Example B · Web App / Dashboard:** sidebar + sticky top bar, filter/action row, 3–4 KPI cards, structured data table or activity list, and a contextual detail/settings panel.
+### `08 · Composed Example Views (Multi-Width + Fullscreen + Standalone)`
+Build two complete, full-bleed standalone HTML pages inside `design-system/` (`landing-example.html` and `dashboard-example.html`) using **100% original invented product copy and SVG diagrams** (never the source's logos, photos, or text), and embed them live in Section 08 via `<iframe>` so genuine CSS responsive breakpoints fire at every viewport width:
+- **Preview controls on every example:** width toggles (**`Full`**, **`1280px`**, **`768px`**, **`390px`**), an in-page **`Fullscreen ⤢`** edge-to-edge modal preview (with its own floating width switcher + `Esc` close, styled in **the target taste's own toolbar chrome** so its buttons match the surface contrast — e.g. frosted light chrome on light-only systems, dark chrome only when the system defines dark-surface buttons), and an **`Open page ↗`** link to view the standalone file directly in a new tab (each standalone page hides its floating `← Back to Design System` pill when embedded in an iframe).
+1. **Example A · Landing Page (`landing-example.html`):** top nav (using the taste's settled navigation pattern), hero (headline, subtitle, primary/secondary CTA, signature drawn illustration/visual), editorial stat/feature sections, pricing/CTA band, and minimal footer.
+2. **Example B · Web App / Dashboard (`dashboard-example.html`):** sidebar + sticky top bar, filter/action row, 3–4 KPI cards, structured interactive data table or activity list, and a contextual detail/settings inspector panel.
 
 ## 3. Quality rules & verification
 
 - **Zero placeholders or source copying:** No lorem ipsum, no grey boxes standing in for graphics, and never copy the source's logos, brand names, photos, or copy.
 - **Strict fidelity to the taste:** Honor every `Rule` and `Avoid` from the source canvas. Do not inject generic SaaS gradients, oversized rounded pills, or off-palette shadows that contradict the taste.
 - **Accessibility:** Every interactive element has `:focus-visible`, proper labels, readable contrast, and `prefers-reduced-motion` handling.
-- **Self-check:** Run headless Chrome verification on `<design-folder>/design-system/index.html` at both desktop (`1440×900`) and mobile (`390×844`) viewports (either in one Chrome launch via `node ~/.config/opencode/skills/extract-taste/measure.mjs shot <file> <desktop.png> --full --also 390x844:<mobile.png>`, or sequentially — `measure.mjs` automatically serializes Chrome launches on `<= 4 GiB` hosts), check for zero console errors, visually inspect the captures, and fix any clipping, font fallback, or horizontal overflow before reporting. If you use `agent-browser`, always run `agent-browser close` when finished so no idle browser daemon stays resident.
+- **Self-check:** Run headless Chrome verification on `<design-folder>/design-system/index.html` (and verify `landing-example.html` / `dashboard-example.html` load cleanly) at both desktop (`1440×900`) and mobile (`390×844`) viewports via `measure.mjs shot`, check for zero console errors, visually inspect the captures, and fix any clipping, font fallback, or horizontal overflow before reporting. If you use `agent-browser`, always run `agent-browser close` when finished so no idle browser daemon stays resident.
 
 ## 4. Report & serve
 
-- If a local server (e.g. `session.mjs` on port `4848` or `docs` on port `4000`) is serving the parent folder, share the live Tailscale URL (`https://photon.bitterling-ph.ts.net:<port>/<slug>/design-system/`).
+- If a local server (e.g. `session.mjs` on port `4848` or `docs` on port `4000`) is serving the parent folder, share **both** the `http://localhost:<port>/<slug>/design-system/` URL (for Rex / SSH port-forwarding) and the Tailscale URL (`https://photon.bitterling-ph.ts.net:<port>/<slug>/design-system/`), plus direct links to `landing-example.html` and `dashboard-example.html`.
 - Summarize the file path, sections included, mobile adaptations, any spun-out components incorporated, and how to refine or build from it next.
