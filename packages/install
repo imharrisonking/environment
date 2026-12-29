@@ -200,6 +200,18 @@ if command -v npm >/dev/null 2>&1; then
     npm install -g --prefix "$HOME/.local" agent-browser
 fi
 
+# Blood Browser (single-binary headless browser used by extract-taste / refine-taste measure.mjs)
+# Prebuilt binaries support Linux x86_64 (AVX2) / Arm64 and macOS 15+ on Apple silicon.
+if ! command -v blood-browser >/dev/null 2>&1 && [ ! -x "$HOME/.local/bin/blood-browser" ]; then
+    if [[ "$OSTYPE" != "darwin"* ]] || [[ "$(uname -m)" == "arm64" ]]; then
+        echo "Installing Blood Browser..."
+        curl -fsSL https://raw.githubusercontent.com/context-dot-dev/blood-browser/main/install.sh | sh || \
+            echo "Note: Blood Browser install skipped or unsupported on this host; measure.mjs will fall back to Chromium."
+    else
+        echo "Skipping Blood Browser: macOS prebuilt binary requires Apple silicon (measure.mjs will fall back to Chromium)."
+    fi
+fi
+
 # Install Rust and Cargo packages
 if ! command -v rustc >/dev/null 2>&1; then
     echo "Installing Rust..."
