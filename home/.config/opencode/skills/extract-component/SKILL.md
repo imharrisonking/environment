@@ -61,7 +61,7 @@ When `<design-folder>` is under `docs/unlisted/`, also add or update a row in `d
   - Every interactive state (rest, hover, active/toggled, focus, disabled) working live.
   - A realistic minimal context (e.g. scrollable container for a scrollbar, sticky paper header for a toolbar) so the interaction can be felt directly.
   - A compact viewport toggle (`Desktop` / `Mobile 390px`) when mobile behavior differs.
-- Verify `preview.html` renders with zero console errors (using `node ~/.config/opencode/skills/extract-taste/measure.mjs shot <preview.html> <tmp.png>` when Chrome is available; run captures sequentially or use `--also 390x844:<mobile.png>` — `measure.mjs` automatically serializes Chrome on `<= 4 GiB` hosts, and always `agent-browser close` if using `agent-browser`) and inspect the screenshot.
+- Verify `preview.html` renders with zero console errors (using `node ~/.config/opencode/skills/extract-taste/measure.mjs shot <preview.html> <tmp.png>` — prefers Blood Browser with Chromium fallback via `--browser chrome`; run captures sequentially or use `--also 390x844:<mobile.png>`, and always `agent-browser close` if using `agent-browser`) and inspect the screenshot.
 
 ### 4. Write `README.md` and update the component index
 - Write a concise `README.md` inside `<design-folder>/components/<component-slug>/` covering:

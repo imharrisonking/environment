@@ -92,7 +92,7 @@ Build two complete, full-bleed standalone HTML pages inside `design-system/` (`l
 - **Zero placeholders or source copying:** No lorem ipsum, no grey boxes standing in for graphics, and never copy the source's logos, brand names, photos, or copy.
 - **Strict fidelity to the taste:** Honor every `Rule` and `Avoid` from the source canvas. Do not inject generic SaaS gradients, oversized rounded pills, or off-palette shadows that contradict the taste.
 - **Accessibility:** Every interactive element has `:focus-visible`, proper labels, readable contrast, and `prefers-reduced-motion` handling.
-- **Self-check:** Run headless Chrome verification on `<design-folder>/design-system/index.html` (and verify `landing-example.html` / `dashboard-example.html` load cleanly) at both desktop (`1440×900`) and mobile (`390×844`) viewports via `measure.mjs shot`, check for zero console errors, visually inspect the captures, and fix any clipping, font fallback, or horizontal overflow before reporting. If you use `agent-browser`, always run `agent-browser close` when finished so no idle browser daemon stays resident.
+- **Self-check:** Run headless browser verification on `<design-folder>/design-system/index.html` (and verify `landing-example.html` / `dashboard-example.html` load cleanly) at both desktop (`1440×900`) and mobile (`390×844`) viewports via `measure.mjs shot` (uses Blood Browser by default; pass `--browser chrome` if a Chrome-only API is needed), check for zero console errors, visually inspect the captures, and fix any clipping, font fallback, or horizontal overflow before reporting. If you use `agent-browser`, always run `agent-browser close` when finished so no idle browser daemon stays resident.
 
 ## 4. Report & serve
 
