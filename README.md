@@ -18,6 +18,24 @@ cd ~/dev/environment
 
 Restart your shell or run `source ~/.zshrc` once complete.
 
+## AI Harnesses, Skills & MCPs (`harrison-os`)
+
+After installing dotfiles above, clone `harrison-os` into `~/dev/harrison-os` and
+sync all OpenCode, Google Antigravity, and T3 Code skills and MCP configs from the
+canonical `mcps/manifest.json`:
+
+```bash
+git clone https://github.com/imharrisonking/harrison-os.git ~/dev/harrison-os
+cd ~/dev/harrison-os
+uv sync
+uv run scripts/sync-antigravity-skills.py
+uv run scripts/sync-mcps.py
+```
+
+For T3 Code MCP sync (`uv run scripts/sync-mcps.py --t3-plan` via `mcp-manage`),
+local secrets (`/keys`), OAuth sign-ins, and Obsidian Headless Sync, follow the
+full new-machine bootstrap checklist in `~/dev/harrison-os/brain/setup.md`.
+
 ## What's Included
 
 - **Shell**: Zsh + Oh-My-Zsh (`home/.zshrc`, `home/.profile`, `custom/`)
